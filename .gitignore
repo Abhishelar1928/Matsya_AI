@@ -68,3 +68,7 @@ data/gfw_bulk/
 
 # Session cookies
 cookies.txt
+
+# PlatformIO firmware build cache & local Wi-Fi credentials
+.pio/
+firmware/src/secrets.h

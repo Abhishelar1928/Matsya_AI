@@ -6,6 +6,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
+  fetchCommunityMapAggregated,
   fetchDistrictWarnings,
   fetchHealth,
   fetchMapSummary,
@@ -15,6 +16,7 @@ import {
 } from '../services/api';
 import type { HealthResponse } from '../types/health';
 import type {
+  CommunityMapSummary,
   DistrictWarningsResponse,
   MapSummaryResponse,
   MarineForecast,
@@ -29,6 +31,7 @@ interface DataValue {
   forecast: MarineForecast | null;
   oceanLayers: OceanLayersManifest | null;
   districtWarnings: DistrictWarningsResponse | null;
+  communityMap: CommunityMapSummary | null;
   loading: boolean;
   error: string | null;
   refresh: () => void;
@@ -45,6 +48,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [forecast, setForecast] = useState<MarineForecast | null>(null);
   const [oceanLayers, setOceanLayers] = useState<OceanLayersManifest | null>(null);
   const [districtWarnings, setDistrictWarnings] = useState<DistrictWarningsResponse | null>(null);
+  const [communityMap, setCommunityMap] = useState<CommunityMapSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
@@ -56,13 +60,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     setLoading(true);
     (async () => {
-      const [s, h, w, f, ol, dw] = await Promise.allSettled([
+      const [s, h, w, f, ol, dw, cm] = await Promise.allSettled([
         fetchMapSummary(),
         fetchHealth(),
         fetchMarineWarnings(),
         fetchMarineForecast(),
         fetchOceanLayers(),
         fetchDistrictWarnings(),
+        fetchCommunityMapAggregated(),
       ]);
       if (cancelled) return;
       if (s.status === 'fulfilled') { setSummary(s.value); setError(null); }
@@ -72,6 +77,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       if (f.status === 'fulfilled') setForecast(f.value);
       if (ol.status === 'fulfilled') setOceanLayers(ol.value);
       if (dw.status === 'fulfilled') setDistrictWarnings(dw.value);
+      if (cm.status === 'fulfilled') setCommunityMap(cm.value);
       setLastUpdated(new Date().toISOString());
       setLoading(false);
     })();
@@ -84,8 +90,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   const value = useMemo<DataValue>(() => ({
-    summary, health, warnings, forecast, oceanLayers, districtWarnings, loading, error, refresh, lastUpdated,
-  }), [summary, health, warnings, forecast, oceanLayers, districtWarnings, loading, error, refresh, lastUpdated]);
+    summary, health, warnings, forecast, oceanLayers, districtWarnings, communityMap, loading, error, refresh, lastUpdated,
+  }), [summary, health, warnings, forecast, oceanLayers, districtWarnings, communityMap, loading, error, refresh, lastUpdated]);
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

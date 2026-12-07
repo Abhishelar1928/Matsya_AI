@@ -758,6 +758,24 @@ class Phase4InferencePipeline:
         }
         return provenance
 
+    def _get_historical_baseline_probability(self) -> Optional[float]:
+        """Return empirical baseline daily fishing probability (>1.0 h) from model metadata or historical GFW."""
+        val_prev = (self._metadata or {}).get("validation_metrics", {}).get("prevalence")
+        if val_prev is not None:
+            try:
+                val_f = float(val_prev)
+                if math.isfinite(val_f) and val_f > 0.0:
+                    return round(val_f, 4)
+            except (TypeError, ValueError):
+                pass
+
+        hist = self._historical_reference_df
+        if hist is not None and not hist.empty and "fishing_hours" in hist.columns:
+            emp = float((hist["fishing_hours"].fillna(0.0) > 1.0).mean())
+            if math.isfinite(emp) and emp > 0.0:
+                return round(emp, 4)
+        return None
+
     def get_last_provenance(self) -> Optional[Dict[str, Any]]:
         """Returns the provenance metadata from the most recent predict() call."""
         return self._last_provenance
@@ -831,6 +849,8 @@ class Phase4InferencePipeline:
 
         provenance = self._build_provenance(freshness_status, prediction_time)
         provenance["prediction_mode"] = prediction_mode
+        baseline_prob = self._get_historical_baseline_probability()
+        provenance["historical_baseline_probability"] = baseline_prob
         self._last_provenance = provenance
         overall_data_status = provenance["overall_data_status"]
 
@@ -838,6 +858,11 @@ class Phase4InferencePipeline:
         for idx, cell in enumerate(grid_cells):
             prob = round(float(probabilities[idx]), 4)
             b_class = 1 if prob >= decision_thresh else 0
+            rel_lift = (
+                round(prob / baseline_prob, 2)
+                if baseline_prob is not None and baseline_prob > 0.0
+                else None
+            )
 
             row_env = feature_df.iloc[idx]
             wh = float(row_env["wave_height"]) if pd.notna(row_env.get("wave_height")) else None
@@ -851,6 +876,8 @@ class Phase4InferencePipeline:
                 "is_coastal": bool(cell["is_coastal"]),
                 "predicted_apparent_fishing_probability": prob,
                 "predicted_apparent_fishing_binary": b_class,
+                "historical_baseline_probability": baseline_prob,
+                "relative_activity_lift": rel_lift,
                 "prediction_label": (
                     "High predicted apparent fishing activity"
                     if b_class == 1

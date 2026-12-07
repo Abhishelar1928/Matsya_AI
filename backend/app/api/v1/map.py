@@ -121,6 +121,22 @@ async def get_map_summary(
         if predictions
         else (pipeline._threshold_info or {}).get("decision_threshold")
     )
+    active_prediction_mode = (
+        predictions[0].get("prediction_mode")
+        if predictions
+        else None
+    )
+    active_seasonal_anchor = (
+        predictions[0].get("seasonal_anchor_date")
+        if predictions
+        else None
+    )
+    val_prev = (pipeline._metadata or {}).get("validation_metrics", {}).get("prevalence")
+    active_baseline_prob = (
+        predictions[0].get("historical_baseline_probability")
+        if predictions and predictions[0].get("historical_baseline_probability") is not None
+        else (round(float(val_prev), 4) if val_prev is not None else None)
+    )
     
     prediction_provenance = {
         "overall_data_status": freshness,
@@ -159,6 +175,9 @@ async def get_map_summary(
             "model_version": active_model_version,
             "calibration_method": active_calibration,
             "decision_threshold": active_threshold,
+            "prediction_mode": active_prediction_mode,
+            "seasonal_anchor_date": active_seasonal_anchor,
+            "historical_baseline_probability": active_baseline_prob,
             "prediction_timestamp": pred_ts or datetime.now(timezone.utc).isoformat(),
             "target_interpretation": "next-calendar-day apparent fishing activity (>1.0 fishing hours)",
             "data_freshness_status": freshness,

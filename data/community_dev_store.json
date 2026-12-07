@@ -1,0 +1,135 @@
+{
+  "users": [
+    {
+      "id": "6c605040-43d4-4940-8773-a4a4a6301cb3",
+      "username": "admin",
+      "password_hash": "pbkdf2_sha256$120000$AE2PmKAJIVKA6UgOZ78ZWg$iSc4q8pwOFql__dyyp511m3XqKv9iedxpOq1W-qUxOY",
+      "role": "admin",
+      "display_name": "MatsyaAI Reviewer",
+      "home_district": "Mumbai",
+      "preferred_language": "en",
+      "consent_data_collection": true,
+      "consent_ml_training": false,
+      "consent_updated_at": "2026-12-04T20:12:23.573Z",
+      "reliability_score": 1,
+      "is_active": true,
+      "created_at": "2026-12-04T20:12:23.573Z",
+      "updated_at": "2026-12-04T20:12:23.573Z"
+    },
+    {
+      "id": "c050a233-490c-48b0-957b-f0395fc343c6",
+      "username": "we",
+      "password_hash": "pbkdf2_sha256$120000$Wn8g5_EZ-hPHSoXvT_twTw$zs9C5mQNmBM7sdF9iZ2uvj7CvLNOcaPJsb-t34SEg7o",
+      "role": "fisherman",
+      "display_name": "we",
+      "home_district": "Thane",
+      "preferred_language": "en",
+      "consent_data_collection": true,
+      "consent_ml_training": true,
+      "consent_updated_at": "2026-12-04T20:15:54.376Z",
+      "reliability_score": 0.5,
+      "is_active": true,
+      "created_at": "2026-12-04T20:15:54.376Z",
+      "updated_at": "2026-12-04T20:15:54.376Z"
+    },
+    {
+      "id": "87fa2033-9b4f-48c1-88c5-150192fddf9e",
+      "username": "smoke_9f6465f7",
+      "password_hash": "pbkdf2_sha256$120000$Ga5mzSxXti37D9u__NVJ9g$ZHQGb7wX6aifE9WFR97-CNdP2SEhLpSnA9nahxTWb5I",
+      "role": "fisherman",
+      "display_name": "Smoke Fisher",
+      "home_district": "Ratnagiri",
+      "preferred_language": "en",
+      "consent_data_collection": false,
+      "consent_ml_training": false,
+      "consent_updated_at": "2026-12-04T20:17:40.456Z",
+      "reliability_score": 0.6,
+      "is_active": false,
+      "created_at": "2026-12-04T20:17:40.456Z",
+      "updated_at": "2026-12-04T20:17:40.456Z"
+    }
+  ],
+  "trips": [
+    {
+      "id": "0cab12ee-757c-4a22-902a-9e39bfe6ba7c",
+      "client_submission_id": "baa1da1a-d33a-42cf-aa77-4ab4c80bf82b",
+      "contributor_id": "87fa2033-9b4f-48c1-88c5-150192fddf9e",
+      "trip_date": "2026-12-01",
+      "departure_location": "Ratnagiri - Mirkarwada",
+      "fishing_latitude": 16.92,
+      "fishing_longitude": 73.12,
+      "grid_cell_id": "cell_16.75_73.00_0.25",
+      "gps_source": "gps",
+      "gps_accuracy_m": null,
+      "return_location": null,
+      "departure_time": null,
+      "return_time": null,
+      "fishing_duration_hours": 4,
+      "fishing_method": "gillnet",
+      "boat_category": "motorized_small",
+      "is_zero_catch": true,
+      "total_catch_kg": 0,
+      "cpue_kg_per_hour": 0,
+      "verification_status": "verified",
+      "quality_score": 0.75,
+      "quality_flags": [],
+      "cross_validation": {
+        "grid_cell_id": "cell_16.75_73.00_0.25",
+        "ais_activity_present": true,
+        "ais_absence_penalty": false,
+        "ais_note": "AIS presence corroborates commercial traffic.",
+        "nearby_verified_reports_35km": 0,
+        "corroboration_status": "historical_ais_present"
+      },
+      "auto_env_context": {},
+      "reported_at": "2026-12-04T20:17:40.531Z",
+      "is_deleted": true,
+      "created_at": "2026-12-04T20:17:40.531Z",
+      "updated_at": "2026-12-04T20:17:40.570Z",
+      "catches": [],
+      "observation": null,
+      "media": []
+    }
+  ],
+  "media": [],
+  "contributions": [
+    {
+      "id": 1,
+      "contributor_id": "87fa2033-9b4f-48c1-88c5-150192fddf9e",
+      "trip_id": "0cab12ee-757c-4a22-902a-9e39bfe6ba7c",
+      "reason_code": "trip_completed",
+      "points_awarded": 10,
+      "reason": "Verified trip observation",
+      "created_at": "2026-12-04T20:17:40.570Z"
+    },
+    {
+      "id": 2,
+      "contributor_id": "87fa2033-9b4f-48c1-88c5-150192fddf9e",
+      "trip_id": "0cab12ee-757c-4a22-902a-9e39bfe6ba7c",
+      "reason_code": "catch_detail",
+      "points_awarded": 5,
+      "reason": "Zero-catch documentation",
+      "created_at": "2026-12-04T20:17:40.570Z"
+    },
+    {
+      "id": 3,
+      "contributor_id": "87fa2033-9b4f-48c1-88c5-150192fddf9e",
+      "trip_id": "0cab12ee-757c-4a22-902a-9e39bfe6ba7c",
+      "reason_code": "gps_supported",
+      "points_awarded": 10,
+      "reason": "GPS-supported location",
+      "created_at": "2026-12-04T20:17:40.570Z"
+    }
+  ],
+  "verification_logs": [
+    {
+      "id": 1,
+      "trip_id": "0cab12ee-757c-4a22-902a-9e39bfe6ba7c",
+      "reviewer_id": "6c605040-43d4-4940-8773-a4a4a6301cb3",
+      "previous_status": "pending",
+      "new_status": "verified",
+      "verification_notes": "Smoke OK",
+      "created_at": "2026-12-04T20:17:40.570Z"
+    }
+  ]
+}

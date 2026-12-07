@@ -27,6 +27,8 @@ export interface CellPrediction {
   calibration_method?: string | null;
   prediction_mode?: string | null;
   seasonal_anchor_date?: string | null;
+  historical_baseline_probability?: number | null;
+  relative_activity_lift?: number | null;
 }
 
 export interface PFZLocation {
@@ -125,6 +127,7 @@ export interface MapMetadata {
   model_version: string;
   calibration_method?: string | null;
   decision_threshold?: number | null;
+  historical_baseline_probability?: number | null;
   prediction_mode?: string | null;
   seasonal_anchor_date?: string | null;
   prediction_timestamp: string;
@@ -256,4 +259,33 @@ export interface DistrictWarningsResponse {
   };
   alerts: DistrictAlertItem[];
   imd_api_items?: unknown[];
+}
+
+export interface CommunityAggregatedCell {
+  grid_cell_id: string;
+  latitude: number;
+  longitude: number;
+  observation_band?: string;
+  observation_count?: number;
+  unique_contributors?: number;
+  zero_catch_count?: number;
+  mean_cpue_kg_per_hour: number;
+  top_species: string[];
+  confidence: 'high' | 'moderate';
+  latest_observation_month?: string;
+  latest_observation_date?: string;
+  source_label: string;
+}
+
+export interface CommunityMapSummary {
+  source_type: string;
+  privacy_thresholds: {
+    min_verified_reports: number;
+    min_unique_contributors: number;
+    temporal_delay_hours?: number;
+  };
+  published_cell_count: number;
+  suppressed_insufficient_cell_count: number;
+  delayed_pending_privacy_window_count?: number;
+  cells: CommunityAggregatedCell[];
 }

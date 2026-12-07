@@ -13,7 +13,7 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.app.core.config import settings
@@ -25,6 +25,8 @@ from backend.app.api.v1 import map as map_v1
 from backend.app.api.v1 import sources as sources_v1
 from backend.app.api.v1 import expedition as expedition_v1
 from backend.app.api.v1 import marine as marine_v1
+from backend.app.api.v1 import community as community_v1
+from backend.app.api.v1 import admin_community as admin_community_v1
 from backend.app.services.expedition.package_builder import OFFLINE_ASSETS_DIR, OFFLINE_ASSETS_URL
 from fastapi.staticfiles import StaticFiles
 
@@ -33,7 +35,8 @@ from fastapi.staticfiles import StaticFiles
 # ---------------------------------------------------------------------------
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
-    """Application lifespan handler — runs on startup and shutdown."""
+    """Application lifespan handler — validates security config and logs startup."""
+    settings.validate_production_security()
     setup_logging()
 
     import structlog
@@ -71,9 +74,26 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
 )
+
+
+@app.middleware("http")
+async def security_headers_middleware(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    p = request.url.path
+    if (
+        p.startswith("/api/v1/community/trips")
+        or p.startswith("/api/v1/community/media")
+        or p.startswith("/api/v1/community/profile")
+        or p.startswith("/api/v1/admin/community")
+    ):
+        response.headers["Cache-Control"] = "private, no-store"
+    return response
 
 # ---------------------------------------------------------------------------
 # Routers
@@ -85,6 +105,9 @@ app.include_router(map_v1.router, prefix="/api/v1")
 app.include_router(sources_v1.router, prefix="/api/v1")
 app.include_router(expedition_v1.router, prefix="/api/v1")
 app.include_router(marine_v1.router, prefix="/api/v1")
+app.include_router(marine_v1.bundle_router, prefix="/api/v1")
+app.include_router(community_v1.router, prefix="/api/v1")
+app.include_router(admin_community_v1.router, prefix="/api/v1")
 
 # Offline basemap (PMTiles) and bathymetry contours for Expedition Mode.
 # Served under /api so the Vite dev proxy forwards it. StaticFiles supports

@@ -11,10 +11,18 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Layers, LocateFixed, Navigation, X } from 'lucide-react';
-import type { CellPrediction, MapSummaryResponse, OceanLayersManifest, PFZLocation } from '../types/map';
+import type { CellPrediction, CommunityAggregatedCell, CommunityMapSummary, MapSummaryResponse, OceanLayersManifest, PFZLocation } from '../types/map';
 import { estimateCurrentDrift, compassPoint, haversineKm, initialBearingDeg, isPointOnLand, kmToNm } from '../expedition/engine/geodesy';
 import { districtLabel, districtOf, nearestCentre } from '../lib/districts';
 import { fmtCoord, fmtDate, fmtDateTime, fmtPct, parseKm } from '../lib/format';
+import {
+  activityTier,
+  formatDataSourceLabel,
+  formatPredictionMode,
+  formatRelativeLift,
+  getBaselineProbability,
+  getRelativeActivityLift,
+} from '../lib/predictionMetrics';
 import { href } from '../lib/router';
 import { safetyMeta } from '../lib/status';
 import { StatusBadge, Switch } from '../components/ui';
@@ -29,6 +37,7 @@ interface Props {
   data: MapSummaryResponse;
   mr: boolean;
   oceanLayers?: OceanLayersManifest | null;
+  communityMap?: CommunityMapSummary | null;
   height?: number | string;
   showControls?: boolean;
   focus?: MapFocus | null;
@@ -53,18 +62,18 @@ const GRID = 0.25;
 
 /** Sequential single-hue scale (light → dark ocean blue). */
 export function activityStyle(cell: CellPrediction): { fill: string; opacity: number; stroke: string } {
-  const p = cell.predicted_apparent_fishing_probability;
-  const thr = cell.decision_threshold || 0.25;
-  if (cell.predicted_apparent_fishing_binary === 1) return { fill: '#1d5fb4', opacity: 0.55, stroke: '#1d5fb4' };
-  if (p >= thr * 0.55) return { fill: '#5b9be0', opacity: 0.4, stroke: '#5b9be0' };
-  if (p >= Math.min(0.05, thr * 0.25)) return { fill: '#a9cdf2', opacity: 0.4, stroke: '#a9cdf2' };
+  const tier = activityTier(cell);
+  if (tier === 'high') return { fill: '#1d5fb4', opacity: 0.55, stroke: '#1d5fb4' };
+  if (tier === 'moderate') return { fill: '#5b9be0', opacity: 0.4, stroke: '#5b9be0' };
+  if (tier === 'low') return { fill: '#a9cdf2', opacity: 0.4, stroke: '#a9cdf2' };
   return { fill: '#ffffff', opacity: 0, stroke: '#c5d3e2' };
 }
 
-export function MarineMap({ data, mr, oceanLayers = null, height = 560, showControls = true, focus = null, flush = false, layersCollapsed = false }: Props) {
+export function MarineMap({ data, mr, oceanLayers = null, communityMap = null, height = 560, showControls = true, focus = null, flush = false, layersCollapsed = false }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const gridRef = useRef<L.LayerGroup | null>(null);
+  const communityRef = useRef<L.LayerGroup | null>(null);
   const pfzRef = useRef<L.LayerGroup | null>(null);
   const landingRef = useRef<L.LayerGroup | null>(null);
   const oceanRasterRef = useRef<L.LayerGroup | null>(null);
@@ -76,6 +85,7 @@ export function MarineMap({ data, mr, oceanLayers = null, height = 560, showCont
   const focusRef = useRef<L.CircleMarker | null>(null);
 
   const [showGrid, setShowGrid] = useState(true);
+  const [showCommunity, setShowCommunity] = useState(true);
   const [showPfz, setShowPfz] = useState(true);
   const [showLanding, setShowLanding] = useState(true);
   const [showChla, setShowChla] = useState(false);
@@ -112,6 +122,7 @@ export function MarineMap({ data, mr, oceanLayers = null, height = 560, showCont
     bathyRef.current = L.layerGroup().addTo(map);
     mpaRef.current = L.layerGroup().addTo(map);
     gridRef.current = L.layerGroup().addTo(map);
+    communityRef.current = L.layerGroup().addTo(map);
     currentsRef.current = L.layerGroup().addTo(map);
     pfzRef.current = L.layerGroup().addTo(map);
     landingRef.current = L.layerGroup().addTo(map);
@@ -157,6 +168,39 @@ export function MarineMap({ data, mr, oceanLayers = null, height = 560, showCont
       rect.addTo(layer);
     });
   }, [data.predictions, showGrid, mr]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // --- privacy-aware aggregated community grid -----------------------------
+  const communityByCell = useMemo(() => {
+    const m = new Map<string, CommunityAggregatedCell>();
+    for (const c of communityMap?.cells || []) {
+      m.set(c.grid_cell_id, c);
+    }
+    return m;
+  }, [communityMap]);
+
+  useEffect(() => {
+    const layer = communityRef.current;
+    if (!layer) return;
+    layer.clearLayers();
+    if (!showCommunity || !communityMap?.cells?.length) return;
+    const h = GRID / 2;
+    communityMap.cells.forEach((c) => {
+      const rect = L.rectangle(
+        [[c.latitude - h, c.longitude - h], [c.latitude + h, c.longitude + h]],
+        { color: '#0d9488', weight: 2, dashArray: '5 4', fillColor: '#14b8a6', fillOpacity: 0.18 },
+      );
+      const obsText = c.observation_band ? `${c.observation_band} trips` : `${c.observation_count ?? '≥5'} trips`;
+      rect.bindTooltip(
+        `Fisherman-Reported (Aggregated) · ${obsText} · ${c.mean_cpue_kg_per_hour} kg/h`,
+        { sticky: true, direction: 'top' },
+      );
+      const matched = data.predictions.find((p) => p.grid_cell_id === c.grid_cell_id);
+      if (matched) {
+        rect.on('click', (e) => { L.DomEvent.stopPropagation(e); setSel({ kind: 'cell', cell: matched }); });
+      }
+      rect.addTo(layer);
+    });
+  }, [communityMap, showCommunity, data.predictions]);
 
   // --- PFZ -------------------------------------------------------------------
   useEffect(() => {
@@ -390,6 +434,12 @@ export function MarineMap({ data, mr, oceanLayers = null, height = 560, showCont
     data.predictions[0]?.prediction_mode === 'seasonal_climatology';
   const seasonalAnchor =
     data.metadata.seasonal_anchor_date ?? data.predictions[0]?.seasonal_anchor_date ?? null;
+  const activeThr = data.predictions[0]?.decision_threshold ?? data.metadata.decision_threshold ?? (isSeasonal ? 0.12 : 0.23);
+  const activeBase = getBaselineProbability(data.predictions[0], data.metadata);
+  const highThrLabel = fmtPct(activeThr, 0);
+  const highLiftLabel = (activeThr / activeBase).toFixed(1);
+  const modThrLabel = fmtPct(activeThr * 0.55, 1);
+  const lowThrLabel = fmtPct(Math.min(0.05, activeThr * 0.25), 0);
 
   return (
     <div className={`map-frame${flush ? ' flush' : ''}`} style={{ height, minHeight: 420 }}>
@@ -405,6 +455,10 @@ export function MarineMap({ data, mr, oceanLayers = null, height = 560, showCont
             <div style={{ paddingTop: 4 }}>
               <Switch checked={showGrid} onChange={setShowGrid}>
                 {tr('Predicted activity', 'अपेक्षित हालचाल')} <span className="text-xs text-muted num">{counts.high} {tr('high', 'जास्त')}</span>
+              </Switch>
+              <Switch checked={showCommunity} onChange={setShowCommunity}>
+                {tr('Community reports (aggregated)', 'समुदाय नोंदी (एकत्रित)')}{' '}
+                <span className="text-xs text-muted num">{communityMap?.published_cell_count ?? 0}</span>
               </Switch>
               <Switch checked={showPfz} onChange={setShowPfz}>
                 {tr('INCOIS PFZ', 'INCOIS PFZ')} <span className="text-xs text-muted num">{counts.pfz}</span>
@@ -444,19 +498,20 @@ export function MarineMap({ data, mr, oceanLayers = null, height = 560, showCont
         <div className="map-panel map-legend" aria-label="Legend">
           <div className="text-xs fw-600 text-muted" style={{ marginBottom: 4 }}>
             {isSeasonal
-              ? tr('GFW seasonal pattern (2020–2024 ref)', 'GFW हंगामी पॅटर्न (२०२०–२०२४ संदर्भ)')
-              : tr('Predicted fishing activity', 'अपेक्षित मासेमारी हालचाल')}
+              ? tr('Calibrated daily probability (seasonal)', 'प्रमाणित दैनिक संभाव्यता (हंगामी)')
+              : tr('Calibrated daily fishing probability', 'प्रमाणित दैनिक मासेमारी संभाव्यता')}
           </div>
           {isSeasonal && seasonalAnchor && (
             <div className="text-xs text-muted" style={{ marginBottom: 4 }}>
-              {tr(`Seasonal anchor: ${seasonalAnchor}`, `हंगामी संदर्भ: ${seasonalAnchor}`)}
+              {tr(`Baseline ${fmtPct(activeBase, 1)} · Anchor: ${seasonalAnchor}`, `आधारभूत ${fmtPct(activeBase, 1)} · संदर्भ: ${seasonalAnchor}`)}
             </div>
           )}
-          <div className="legend-row"><span className="legend-swatch" style={{ background: 'rgba(29,95,180,0.55)' }} />{tr('High (above calibrated threshold)', 'जास्त (प्रमाणित मर्यादेपेक्षा अधिक)')}</div>
-          <div className="legend-row"><span className="legend-swatch" style={{ background: 'rgba(91,155,224,0.4)' }} />{tr('Moderate (near threshold)', 'मध्यम (मर्यादेजवळ)')}</div>
-          <div className="legend-row"><span className="legend-swatch" style={{ background: 'rgba(169,205,242,0.4)' }} />{tr('Low baseline gradient', 'कमी आधारभूत हालचाल')}</div>
+          <div className="legend-row"><span className="legend-swatch" style={{ background: 'rgba(29,95,180,0.55)' }} />{tr(`High (≥ ${highThrLabel} · ≥ ${highLiftLabel}× base)`, `जास्त (≥ ${highThrLabel} · ≥ ${highLiftLabel}×)`)}</div>
+          <div className="legend-row"><span className="legend-swatch" style={{ background: 'rgba(91,155,224,0.4)' }} />{tr(`Moderate (${modThrLabel}–${highThrLabel})`, `मध्यम (${modThrLabel}–${highThrLabel})`)}</div>
+          <div className="legend-row"><span className="legend-swatch" style={{ background: 'rgba(169,205,242,0.4)' }} />{tr(`Low (${lowThrLabel}–${modThrLabel})`, `कमी (${lowThrLabel}–${modThrLabel})`)}</div>
           <hr className="divider" style={{ margin: '6px 0' }} />
-          <div className="legend-row"><span className="legend-marker" style={{ background: '#0f8a66' }} />{tr('INCOIS PFZ advisory', 'INCOIS PFZ सल्ला')}</div>
+          <div className="legend-row"><span className="legend-marker" style={{ background: '#0f8a66' }} />{tr('INCOIS PFZ (Satellite advisory)', 'INCOIS PFZ (उपग्रह सल्ला)')}</div>
+          <div className="legend-row"><span className="legend-swatch" style={{ border: '2px dashed #0d9488', background: 'rgba(20,184,166,0.18)' }} />{tr('Community reports (Aggregated ≥5, delayed)', 'समुदाय नोंदी (एकत्रित ≥5)')}</div>
           <div className="legend-row"><span className="landing-pin" style={{ marginLeft: 1 }} />{tr('Landing centre', 'लँडिंग केंद्र')}</div>
           {showBathy && oceanLayers?.layers?.bathymetry?.status === 'LIVE' && (
             <div className="legend-row"><span className="legend-swatch" style={{ background: '#d97706' }} />{tr('GEBCO 10/20m shallow (not nav chart)', 'GEBCO 10/20 मी उथळ (नेव्हिगेशन तक्ता नाही)')}</div>
@@ -510,7 +565,7 @@ export function MarineMap({ data, mr, oceanLayers = null, height = 560, showCont
             <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setSel(null)} aria-label={tr('Close', 'बंद करा')}><X size={16} /></button>
           </div>
           {sel.kind === 'cell' ? (
-            <CellDetail cell={sel.cell} data={data} mr={mr} myLoc={myLoc} />
+            <CellDetail cell={sel.cell} data={data} mr={mr} myLoc={myLoc} communityCell={communityByCell.get(sel.cell.grid_cell_id) ?? null} />
           ) : sel.kind === 'pfz' ? (
             <PfzDetail pfz={sel.pfz} index={sel.index} data={data} mr={mr} myLoc={myLoc} />
           ) : (
@@ -522,12 +577,21 @@ export function MarineMap({ data, mr, oceanLayers = null, height = 560, showCont
   );
 }
 
-function CellDetail({ cell, data, mr, myLoc }: { cell: CellPrediction; data: MapSummaryResponse; mr: boolean; myLoc: SelfLocation | null }) {
+export function CellDetail({ cell, data, mr, myLoc, communityCell = null }: { cell: CellPrediction; data: MapSummaryResponse; mr: boolean; myLoc: SelfLocation | null; communityCell?: CommunityAggregatedCell | null }) {
   const tr = (en: string, m: string) => (mr ? m : en);
   const district = districtOf(data.landing_centres, cell.latitude, cell.longitude);
   const calLabel = cell.calibration_method
-    ? `${cell.calibration_method[0].toUpperCase()}${cell.calibration_method.slice(1)} ${tr('calibrated', 'कॅलिब्रेटेड')}`
+    ? `${cell.calibration_method[0].toUpperCase()}${cell.calibration_method.slice(1).replace('_', ' ')} ${tr('calibrated', 'कॅलिब्रेटेड')}`
     : null;
+  const mode = cell.prediction_mode ?? data.metadata.prediction_mode ?? 'daily_operational';
+  const baseline = getBaselineProbability(cell, data.metadata);
+  const lift = getRelativeActivityLift(cell, data.metadata);
+  const tier = activityTier(cell);
+  const tierLabel = tier === 'high'
+    ? tr('High', 'जास्त')
+    : tier === 'moderate'
+      ? tr('Moderate', 'मध्यम')
+      : tr('Low', 'कमी');
   const navParams: Record<string, string | number> = { lat: cell.latitude.toFixed(4), lon: cell.longitude.toFixed(4) };
   if (myLoc) {
     navParams.olat = myLoc.latitude.toFixed(5);
@@ -539,17 +603,72 @@ function CellDetail({ cell, data, mr, myLoc }: { cell: CellPrediction; data: Map
         <div className="text-xs text-muted">{tr('Marine safety (independent of AI)', 'सागरी सुरक्षा (AI पासून स्वतंत्र)')}</div>
         <div style={{ marginTop: 4 }}><StatusBadge meta={safetyMeta(cell.safety_status)} mr={mr} long /></div>
       </div>
-      <dl className="kv">
-        <dt>{tr('Predicted activity', 'अपेक्षित हालचाल')}</dt>
-        <dd className="fw-600">{fmtPct(cell.predicted_apparent_fishing_probability)}</dd>
+
+      {/* Three separated model metrics */}
+      <div style={{ display: 'grid', gap: 8, padding: '8px 10px', background: '#f4f8fc', borderRadius: 6, border: '1px solid #dbe7f3' }}>
+        <div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+            <span className="text-xs fw-600">{tr('Fishing Probability', 'मासेमारी संभाव्यता')}</span>
+            <span className="fw-600 num">{fmtPct(cell.predicted_apparent_fishing_probability, 1)}</span>
+          </div>
+          <div className="text-xs text-muted">
+            {tr('Calibrated daily probability (>1.0 hr AIS activity)', 'प्रमाणित दैनिक संभाव्यता (>1.0 तास AIS हालचाल)')}
+          </div>
+        </div>
+
+        <div style={{ borderTop: '1px solid #e2ecf5', paddingTop: 6 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+            <span className="text-xs fw-600">{tr('Relative Activity', 'सापेक्ष हालचाल')}</span>
+            <span className="fw-600 num" style={{ color: 'var(--primary)' }}>{formatRelativeLift(lift, mr)}</span>
+          </div>
+          <div className="text-xs text-muted">
+            {tr(`Compared to ${fmtPct(baseline, 1)} historical daily baseline`, `${fmtPct(baseline, 1)} ऐतिहासिक दैनिक सरासरीशी तुलना`)}
+          </div>
+        </div>
+
         {cell.habitat_suitability_score != null && (
-          <>
-            <dt>{tr('Habitat suitability', 'अधिवास योग्यता')}</dt>
-            <dd className="fw-600">{fmtPct(cell.habitat_suitability_score)}</dd>
-          </>
+          <div style={{ borderTop: '1px solid #e2ecf5', paddingTop: 6 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+              <span className="text-xs fw-600">{tr('Habitat Suitability', 'अधिवास योग्यता')}</span>
+              <span className="fw-600 num">{fmtPct(cell.habitat_suitability_score)}</span>
+            </div>
+            <div className="text-xs text-muted">
+              {tr('Environmental suitability indicator (not fishing probability)', 'पर्यावरणीय अनुकूलता निर्देशांक (मासेमारी संभाव्यता नाही)')}
+            </div>
+          </div>
         )}
+      </div>
+
+      {communityCell && (
+        <div style={{ padding: '8px 10px', background: '#f0fdfa', borderRadius: 6, border: '1px solid #99f6e4', display: 'grid', gap: 4 }}>
+          <div className="text-xs fw-600" style={{ color: '#0f766e' }}>
+            {tr('Fisherman-Reported (Aggregated)', 'मच्छीमार-नोंदवलेली माहिती (एकत्रित)')}
+          </div>
+          <div className="text-xs">
+            {communityCell.observation_band
+              ? `${communityCell.observation_band} ${tr('verified trips', 'पडताळलेल्या सफरी')}`
+              : `${communityCell.observation_count ?? '≥5'} ${tr('verified trips', 'पडताळलेल्या सफरी')}`}{' '}
+            · <strong>{communityCell.mean_cpue_kg_per_hour} kg/h</strong> {tr('avg CPUE', 'सरासरी CPUE')}
+          </div>
+          {communityCell.top_species.length > 0 && (
+            <div className="text-xs text-muted">
+              {tr('Reported species:', 'मासे:')} {communityCell.top_species.join(', ')}
+            </div>
+          )}
+          <div className="text-xs text-muted">
+            {tr('Confidence:', 'विश्वासार्हता:')} {communityCell.confidence} · {tr('Window:', 'महिना:')}{' '}
+            {communityCell.latest_observation_month ?? communityCell.latest_observation_date ?? '—'}
+          </div>
+        </div>
+      )}
+
+      <dl className="kv">
+        <dt>{tr('Prediction Mode', 'अंदाज पद्धत')}</dt>
+        <dd className="text-xs fw-500">{formatPredictionMode(mode, mr)}</dd>
+        <dt>{tr('Data Source', 'डेटा स्रोत')}</dt>
+        <dd className="text-xs">{formatDataSourceLabel(mode, mr)}</dd>
         <dt>{tr('Classification', 'वर्गीकरण')}</dt>
-        <dd>{cell.predicted_apparent_fishing_binary === 1 ? tr('High', 'जास्त') : tr('Low', 'कमी')}</dd>
+        <dd>{tierLabel} <span className="text-xs text-muted">({tr('thr', 'मर्यादा')} {fmtPct(cell.decision_threshold, 0)})</span></dd>
         <dt>{tr('District', 'जिल्हा')}</dt>
         <dd>{district ? districtLabel(district, mr) : '—'}</dd>
         <dt>{tr('From nearest centre', 'जवळच्या केंद्रापासून')}</dt>
@@ -558,25 +677,22 @@ function CellDetail({ cell, data, mr, myLoc }: { cell: CellPrediction; data: Map
         <dd className="kbd-coord">{fmtCoord(cell.latitude, cell.longitude, 2)}</dd>
         <dt>{tr('Model', 'मॉडेल')}</dt>
         <dd className="text-xs">{cell.model_version}{calLabel ? ` · ${calLabel}` : ''}</dd>
-        {cell.prediction_mode === 'seasonal_climatology' && (
+        {mode === 'seasonal_climatology' && cell.seasonal_anchor_date && (
           <>
-            <dt>{tr('Reference basis', 'संदर्भ आधार')}</dt>
-            <dd className="text-xs">
-              {tr('2020–2024 seasonal climatology', '२०२०–२०२४ हंगामी संदर्भ')}
-              {cell.seasonal_anchor_date ? ` (${cell.seasonal_anchor_date})` : ''}
-            </dd>
+            <dt>{tr('Seasonal anchor', 'हंगामी संदर्भ')}</dt>
+            <dd className="text-xs">{cell.seasonal_anchor_date}</dd>
           </>
         )}
       </dl>
       <p className="text-xs text-muted">
-        {cell.prediction_mode === 'seasonal_climatology'
+        {mode === 'seasonal_climatology'
           ? tr(
-              'Combines 2020–2024 seasonal GFW vessel patterns with ocean habitat suitability (SST, Chl-a, GEBCO depth). Use alongside live INCOIS PFZ; does not guarantee catch or safety.',
-              '२०२०–२०२४ हंगामी नौका पॅटर्न आणि सागरी अधिवास योग्यता (SST, Chl-a, GEBCO खोली) एकत्र करतो. थेट INCOIS PFZ सोबत वापरा; पकड किंवा सुरक्षिततेची हमी देत नाही.',
+              'Seasonal mode estimates typical activity without live yesterday vessel positions, so peak daily probabilities stay calibrated (typically up to ~28–37%). Use Relative Activity and live INCOIS PFZ alongside SafetyGate.',
+              'हंगामी पद्धतीत थेट कालची नौका स्थिती नसल्याने दैनिक संभाव्यता मर्यादित (~28–37%) राहते. सापेक्ष हालचाल, थेट INCOIS PFZ आणि सुरक्षा तपासणी सोबत पहा.',
             )
           : tr(
-              'Phase 4 spatio-oceanographic forecast combining SST/Chl-a/depth habitat cues with neighboring fleet activity. Not a prediction of fish presence or catch.',
-              'समुद्री तापमान, क्लोरोफिल, खोली आणि शेजारील नौका हालचालींवर आधारित फेज ४ अंदाज. माशांची उपस्थिती किंवा पकड यांचा अंदाज नाही.',
+              'Phase 4 spatio-oceanographic forecast combining SST/Chl-a/depth habitat cues with recent fleet activity. Not a prediction of fish presence or catch.',
+              'समुद्री तापमान, क्लोरोफिल, खोली आणि अलीकडील नौका हालचालींवर आधारित फेज ४ अंदाज. माशांची उपस्थिती किंवा पकड यांचा अंदाज नाही.',
             )}
       </p>
       <a className="btn btn-secondary btn-sm" href={href('navigation', navParams)}>

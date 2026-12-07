@@ -1,0 +1,1936 @@
+{
+  "model_version": "Phase4_SpatioOcean_v1",
+  "run_id": "p4_20261125T213628Z_0453e792",
+  "split_dates": {
+    "train": [
+      "2020-01-15",
+      "2023-03-17"
+    ],
+    "val": [
+      "2023-03-18",
+      "2023-12-31"
+    ],
+    "test": [
+      "2024-01-01",
+      "2024-12-30"
+    ]
+  },
+  "calibrator_audit": {
+    "daily_calibrator": {
+      "method": "platt",
+      "source_prior": 0.045946,
+      "target_prior": null,
+      "logit_slope": 1.000473,
+      "logit_intercept": -2.447351
+    },
+    "seasonal_calibrator": {
+      "method": "platt",
+      "source_prior": 0.045946,
+      "target_prior": null,
+      "logit_slope": 0.517074,
+      "logit_intercept": -2.819718
+    },
+    "double_calibration_check": {
+      "single_pass_seasonal_mean": 0.050209,
+      "double_pass_seasonal_mean": 0.011226,
+      "inference_pipeline_matches_single_pass": true,
+      "live_max_abs_diff_vs_single_pass": 0.0,
+      "live_max_abs_diff_vs_double_pass": 0.2688
+    }
+  },
+  "snapshot_audit": {
+    "n_cells": 97,
+    "prediction_mode": "seasonal_climatology",
+    "seasonal_anchor_date": "2024-11-25",
+    "decision_threshold": 0.12,
+    "calibration_method": "platt_seasonal",
+    "cells_below_15pct": 85,
+    "cells_above_eq_12pct": 26,
+    "distribution": {
+      "n": 97,
+      "mean": 0.081959,
+      "median": 0.0672,
+      "min": 0.0043,
+      "max": 0.2823,
+      "p90": 0.15384,
+      "p95": 0.16098,
+      "std": 0.055559,
+      "pct_below_15": 87.63
+    },
+    "habitat_distribution": {
+      "n": 97,
+      "mean": 0.551651,
+      "median": 0.6675,
+      "min": 0.0103,
+      "max": 0.8,
+      "p90": 0.74034,
+      "p95": 0.75844,
+      "std": 0.238489,
+      "pct_below_15": 12.37
+    },
+    "spearman_prob_vs_habitat": 0.7996,
+    "pearson_prob_vs_habitat": 0.6898
+  },
+  "distributions": {
+    "val_2023": {
+      "stage1_habitat_uncalibrated": {
+        "n": 28033,
+        "mean": 0.319348,
+        "median": 0.285141,
+        "min": 0.002102,
+        "max": 0.854161,
+        "p90": 0.701829,
+        "p95": 0.735116,
+        "std": 0.275935,
+        "pct_below_15": 41.85,
+        "observed_positive_rate": 0.045946,
+        "brier_score": 0.167446,
+        "log_loss": 0.463737,
+        "ece": 0.273402,
+        "roc_auc": 0.815869,
+        "pr_auc": 0.149563,
+        "reliability_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.05,
+            "count": 8869,
+            "mean_predicted": 0.017852,
+            "observed_rate": 0.000451,
+            "gap": 0.017401
+          },
+          {
+            "bin_low": 0.05,
+            "bin_high": 0.15,
+            "count": 2864,
+            "mean_predicted": 0.091415,
+            "observed_rate": 0.003142,
+            "gap": 0.088273
+          },
+          {
+            "bin_low": 0.15,
+            "bin_high": 0.3,
+            "count": 2534,
+            "mean_predicted": 0.22868,
+            "observed_rate": 0.018153,
+            "gap": 0.210527
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.44,
+            "count": 2511,
+            "mean_predicted": 0.374083,
+            "observed_rate": 0.039427,
+            "gap": 0.334656
+          },
+          {
+            "bin_low": 0.44,
+            "bin_high": 0.6,
+            "count": 4467,
+            "mean_predicted": 0.524484,
+            "observed_rate": 0.065816,
+            "gap": 0.458668
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.8,
+            "count": 6640,
+            "mean_predicted": 0.685069,
+            "observed_rate": 0.119428,
+            "gap": 0.565641
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 1.0,
+            "count": 148,
+            "mean_predicted": 0.821703,
+            "observed_rate": 0.290541,
+            "gap": 0.531162
+          }
+        ]
+      },
+      "daily_operational_raw": {
+        "n": 28033,
+        "mean": 0.204135,
+        "median": 0.122395,
+        "min": 0.001109,
+        "max": 0.988201,
+        "p90": 0.565276,
+        "p95": 0.760548,
+        "std": 0.242021,
+        "pct_below_15": 54.42,
+        "observed_positive_rate": 0.045946,
+        "brier_score": 0.084011,
+        "log_loss": 0.276072,
+        "ece": 0.158189,
+        "roc_auc": 0.916002,
+        "pr_auc": 0.430228,
+        "reliability_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.05,
+            "count": 11674,
+            "mean_predicted": 0.01314,
+            "observed_rate": 0.000514,
+            "gap": 0.012626
+          },
+          {
+            "bin_low": 0.05,
+            "bin_high": 0.15,
+            "count": 3581,
+            "mean_predicted": 0.103501,
+            "observed_rate": 0.006702,
+            "gap": 0.096799
+          },
+          {
+            "bin_low": 0.15,
+            "bin_high": 0.3,
+            "count": 5474,
+            "mean_predicted": 0.217125,
+            "observed_rate": 0.021191,
+            "gap": 0.195934
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.44,
+            "count": 2965,
+            "mean_predicted": 0.366257,
+            "observed_rate": 0.05059,
+            "gap": 0.315667
+          },
+          {
+            "bin_low": 0.44,
+            "bin_high": 0.6,
+            "count": 1845,
+            "mean_predicted": 0.511023,
+            "observed_rate": 0.102981,
+            "gap": 0.408042
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.8,
+            "count": 1303,
+            "mean_predicted": 0.695032,
+            "observed_rate": 0.180353,
+            "gap": 0.514679
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 1.0,
+            "count": 1191,
+            "mean_predicted": 0.903035,
+            "observed_rate": 0.476071,
+            "gap": 0.426964
+          }
+        ]
+      },
+      "daily_operational_calibrated": {
+        "n": 28033,
+        "mean": 0.04593,
+        "median": 0.011912,
+        "min": 9.6e-05,
+        "max": 0.878962,
+        "p90": 0.10114,
+        "p95": 0.215664,
+        "std": 0.108796,
+        "pct_below_15": 92.88,
+        "observed_positive_rate": 0.045946,
+        "brier_score": 0.032918,
+        "log_loss": 0.119332,
+        "ece": 0.004245,
+        "roc_auc": 0.916002,
+        "pr_auc": 0.430228,
+        "reliability_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.05,
+            "count": 22492,
+            "mean_predicted": 0.011286,
+            "observed_rate": 0.010181,
+            "gap": 0.001104
+          },
+          {
+            "bin_low": 0.05,
+            "bin_high": 0.15,
+            "count": 3545,
+            "mean_predicted": 0.081284,
+            "observed_rate": 0.091678,
+            "gap": -0.010394
+          },
+          {
+            "bin_low": 0.15,
+            "bin_high": 0.3,
+            "count": 993,
+            "mean_predicted": 0.210296,
+            "observed_rate": 0.214502,
+            "gap": -0.004206
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.44,
+            "count": 346,
+            "mean_predicted": 0.365047,
+            "observed_rate": 0.419075,
+            "gap": -0.054028
+          },
+          {
+            "bin_low": 0.44,
+            "bin_high": 0.6,
+            "count": 319,
+            "mean_predicted": 0.522925,
+            "observed_rate": 0.479624,
+            "gap": 0.043301
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.8,
+            "count": 257,
+            "mean_predicted": 0.684965,
+            "observed_rate": 0.622568,
+            "gap": 0.062397
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 1.0,
+            "count": 81,
+            "mean_predicted": 0.834543,
+            "observed_rate": 0.777778,
+            "gap": 0.056765
+          }
+        ]
+      },
+      "seasonal_climatology_raw": {
+        "n": 28033,
+        "mean": 0.299872,
+        "median": 0.171317,
+        "min": 0.001078,
+        "max": 0.987491,
+        "p90": 0.836751,
+        "p95": 0.910019,
+        "std": 0.32037,
+        "pct_below_15": 48.38,
+        "observed_positive_rate": 0.045946,
+        "brier_score": 0.178684,
+        "log_loss": 0.530078,
+        "ece": 0.253926,
+        "roc_auc": 0.811576,
+        "pr_auc": 0.139118,
+        "reliability_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.05,
+            "count": 10896,
+            "mean_predicted": 0.01289,
+            "observed_rate": 0.001468,
+            "gap": 0.011421
+          },
+          {
+            "bin_low": 0.05,
+            "bin_high": 0.15,
+            "count": 2665,
+            "mean_predicted": 0.090313,
+            "observed_rate": 0.015009,
+            "gap": 0.075304
+          },
+          {
+            "bin_low": 0.15,
+            "bin_high": 0.3,
+            "count": 3035,
+            "mean_predicted": 0.221714,
+            "observed_rate": 0.034596,
+            "gap": 0.187117
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.44,
+            "count": 2613,
+            "mean_predicted": 0.370453,
+            "observed_rate": 0.053961,
+            "gap": 0.316492
+          },
+          {
+            "bin_low": 0.44,
+            "bin_high": 0.6,
+            "count": 2555,
+            "mean_predicted": 0.517606,
+            "observed_rate": 0.080626,
+            "gap": 0.43698
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.8,
+            "count": 2744,
+            "mean_predicted": 0.700103,
+            "observed_rate": 0.095845,
+            "gap": 0.604258
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 1.0,
+            "count": 3525,
+            "mean_predicted": 0.890984,
+            "observed_rate": 0.146667,
+            "gap": 0.744317
+          }
+        ]
+      },
+      "seasonal_climatology_daily_cal": {
+        "n": 28033,
+        "mean": 0.090519,
+        "median": 0.01756,
+        "min": 9.3e-05,
+        "max": 0.872525,
+        "p90": 0.307394,
+        "p95": 0.46695,
+        "std": 0.158285,
+        "pct_below_15": 81.26,
+        "observed_positive_rate": 0.045946,
+        "brier_score": 0.055944,
+        "log_loss": 0.190727,
+        "ece": 0.048748,
+        "roc_auc": 0.811576,
+        "pr_auc": 0.139118,
+        "reliability_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.05,
+            "count": 18052,
+            "mean_predicted": 0.009499,
+            "observed_rate": 0.012741,
+            "gap": -0.003242
+          },
+          {
+            "bin_low": 0.05,
+            "bin_high": 0.15,
+            "count": 4729,
+            "mean_predicted": 0.088531,
+            "observed_rate": 0.079509,
+            "gap": 0.009021
+          },
+          {
+            "bin_low": 0.15,
+            "bin_high": 0.3,
+            "count": 2348,
+            "mean_predicted": 0.220612,
+            "observed_rate": 0.094974,
+            "gap": 0.125638
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.44,
+            "count": 1343,
+            "mean_predicted": 0.3605,
+            "observed_rate": 0.132539,
+            "gap": 0.227961
+          },
+          {
+            "bin_low": 0.44,
+            "bin_high": 0.6,
+            "count": 798,
+            "mean_predicted": 0.517907,
+            "observed_rate": 0.169173,
+            "gap": 0.348734
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.8,
+            "count": 660,
+            "mean_predicted": 0.675685,
+            "observed_rate": 0.19697,
+            "gap": 0.478715
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 1.0,
+            "count": 103,
+            "mean_predicted": 0.83466,
+            "observed_rate": 0.15534,
+            "gap": 0.67932
+          }
+        ]
+      },
+      "seasonal_climatology_seasonal_cal": {
+        "n": 28033,
+        "mean": 0.045925,
+        "median": 0.025711,
+        "min": 0.00174,
+        "max": 0.363375,
+        "p90": 0.121886,
+        "p95": 0.164753,
+        "std": 0.05586,
+        "pct_below_15": 93.8,
+        "observed_positive_rate": 0.045946,
+        "brier_score": 0.041436,
+        "log_loss": 0.157471,
+        "ece": 0.004791,
+        "roc_auc": 0.811576,
+        "pr_auc": 0.139118,
+        "reliability_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.05,
+            "count": 19209,
+            "mean_predicted": 0.01634,
+            "observed_rate": 0.015722,
+            "gap": 0.000618
+          },
+          {
+            "bin_low": 0.05,
+            "bin_high": 0.15,
+            "count": 7085,
+            "mean_predicted": 0.086315,
+            "observed_rate": 0.095836,
+            "gap": -0.009521
+          },
+          {
+            "bin_low": 0.15,
+            "bin_high": 0.3,
+            "count": 1626,
+            "mean_predicted": 0.199939,
+            "observed_rate": 0.178967,
+            "gap": 0.020973
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.44,
+            "count": 113,
+            "mean_predicted": 0.326403,
+            "observed_rate": 0.141593,
+            "gap": 0.18481
+          }
+        ]
+      }
+    },
+    "test_2024": {
+      "stage1_habitat_uncalibrated": {
+        "n": 35405,
+        "mean": 0.3454,
+        "median": 0.341587,
+        "min": 0.002102,
+        "max": 0.860951,
+        "p90": 0.722155,
+        "p95": 0.757726,
+        "std": 0.282793,
+        "pct_below_15": 38.78,
+        "observed_positive_rate": 0.06115,
+        "brier_score": 0.182831,
+        "log_loss": 0.503891,
+        "ece": 0.284251,
+        "roc_auc": 0.811515,
+        "pr_auc": 0.191696,
+        "reliability_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.05,
+            "count": 9506,
+            "mean_predicted": 0.018678,
+            "observed_rate": 0.000631,
+            "gap": 0.018047
+          },
+          {
+            "bin_low": 0.05,
+            "bin_high": 0.15,
+            "count": 4225,
+            "mean_predicted": 0.087613,
+            "observed_rate": 0.006154,
+            "gap": 0.08146
+          },
+          {
+            "bin_low": 0.15,
+            "bin_high": 0.3,
+            "count": 3182,
+            "mean_predicted": 0.223145,
+            "observed_rate": 0.029227,
+            "gap": 0.193918
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.44,
+            "count": 3114,
+            "mean_predicted": 0.375329,
+            "observed_rate": 0.047527,
+            "gap": 0.327802
+          },
+          {
+            "bin_low": 0.44,
+            "bin_high": 0.6,
+            "count": 5521,
+            "mean_predicted": 0.525028,
+            "observed_rate": 0.068647,
+            "gap": 0.456381
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.8,
+            "count": 9103,
+            "mean_predicted": 0.690056,
+            "observed_rate": 0.140064,
+            "gap": 0.549992
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 1.0,
+            "count": 754,
+            "mean_predicted": 0.825063,
+            "observed_rate": 0.31565,
+            "gap": 0.509414
+          }
+        ]
+      },
+      "daily_operational_raw": {
+        "n": 35405,
+        "mean": 0.219952,
+        "median": 0.135696,
+        "min": 0.001056,
+        "max": 0.989887,
+        "p90": 0.657474,
+        "p95": 0.840367,
+        "std": 0.258881,
+        "pct_below_15": 52.73,
+        "observed_positive_rate": 0.06115,
+        "brier_score": 0.087958,
+        "log_loss": 0.289459,
+        "ece": 0.158802,
+        "roc_auc": 0.925368,
+        "pr_auc": 0.544388,
+        "reliability_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.05,
+            "count": 13665,
+            "mean_predicted": 0.01504,
+            "observed_rate": 0.000512,
+            "gap": 0.014528
+          },
+          {
+            "bin_low": 0.05,
+            "bin_high": 0.15,
+            "count": 5003,
+            "mean_predicted": 0.103734,
+            "observed_rate": 0.010594,
+            "gap": 0.093141
+          },
+          {
+            "bin_low": 0.15,
+            "bin_high": 0.3,
+            "count": 7438,
+            "mean_predicted": 0.211833,
+            "observed_rate": 0.019898,
+            "gap": 0.191935
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.44,
+            "count": 3247,
+            "mean_predicted": 0.364153,
+            "observed_rate": 0.055128,
+            "gap": 0.309026
+          },
+          {
+            "bin_low": 0.44,
+            "bin_high": 0.6,
+            "count": 1989,
+            "mean_predicted": 0.512163,
+            "observed_rate": 0.117144,
+            "gap": 0.395019
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.8,
+            "count": 1913,
+            "mean_predicted": 0.70013,
+            "observed_rate": 0.209618,
+            "gap": 0.490512
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 1.0,
+            "count": 2150,
+            "mean_predicted": 0.905502,
+            "observed_rate": 0.532093,
+            "gap": 0.373409
+          }
+        ]
+      },
+      "daily_operational_calibrated": {
+        "n": 35405,
+        "mean": 0.055924,
+        "median": 0.01339,
+        "min": 9.1e-05,
+        "max": 0.894599,
+        "p90": 0.142463,
+        "p95": 0.313113,
+        "std": 0.129713,
+        "pct_below_15": 90.4,
+        "observed_positive_rate": 0.06115,
+        "brier_score": 0.038678,
+        "log_loss": 0.136335,
+        "ece": 0.006678,
+        "roc_auc": 0.925368,
+        "pr_auc": 0.544388,
+        "reliability_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.05,
+            "count": 28125,
+            "mean_predicted": 0.011545,
+            "observed_rate": 0.010631,
+            "gap": 0.000914
+          },
+          {
+            "bin_low": 0.05,
+            "bin_high": 0.15,
+            "count": 3882,
+            "mean_predicted": 0.083558,
+            "observed_rate": 0.110768,
+            "gap": -0.02721
+          },
+          {
+            "bin_low": 0.15,
+            "bin_high": 0.3,
+            "count": 1548,
+            "mean_predicted": 0.212229,
+            "observed_rate": 0.251292,
+            "gap": -0.039063
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.44,
+            "count": 643,
+            "mean_predicted": 0.363328,
+            "observed_rate": 0.398134,
+            "gap": -0.034806
+          },
+          {
+            "bin_low": 0.44,
+            "bin_high": 0.6,
+            "count": 533,
+            "mean_predicted": 0.519276,
+            "observed_rate": 0.534709,
+            "gap": -0.015433
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.8,
+            "count": 477,
+            "mean_predicted": 0.683128,
+            "observed_rate": 0.691824,
+            "gap": -0.008696
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 1.0,
+            "count": 197,
+            "mean_predicted": 0.843327,
+            "observed_rate": 0.893401,
+            "gap": -0.050074
+          }
+        ]
+      },
+      "seasonal_climatology_raw": {
+        "n": 35405,
+        "mean": 0.330485,
+        "median": 0.2269,
+        "min": 0.001059,
+        "max": 0.988383,
+        "p90": 0.851425,
+        "p95": 0.917581,
+        "std": 0.326421,
+        "pct_below_15": 44.51,
+        "observed_positive_rate": 0.06115,
+        "brier_score": 0.193491,
+        "log_loss": 0.567362,
+        "ece": 0.269335,
+        "roc_auc": 0.81415,
+        "pr_auc": 0.204826,
+        "reliability_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.05,
+            "count": 12183,
+            "mean_predicted": 0.014594,
+            "observed_rate": 0.001149,
+            "gap": 0.013444
+          },
+          {
+            "bin_low": 0.05,
+            "bin_high": 0.15,
+            "count": 3577,
+            "mean_predicted": 0.089977,
+            "observed_rate": 0.014817,
+            "gap": 0.07516
+          },
+          {
+            "bin_low": 0.15,
+            "bin_high": 0.3,
+            "count": 3590,
+            "mean_predicted": 0.223353,
+            "observed_rate": 0.038719,
+            "gap": 0.184635
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.44,
+            "count": 3534,
+            "mean_predicted": 0.369825,
+            "observed_rate": 0.070175,
+            "gap": 0.29965
+          },
+          {
+            "bin_low": 0.44,
+            "bin_high": 0.6,
+            "count": 3529,
+            "mean_predicted": 0.517573,
+            "observed_rate": 0.085293,
+            "gap": 0.432279
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.8,
+            "count": 3922,
+            "mean_predicted": 0.704049,
+            "observed_rate": 0.110148,
+            "gap": 0.593901
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 1.0,
+            "count": 5070,
+            "mean_predicted": 0.888476,
+            "observed_rate": 0.192899,
+            "gap": 0.695577
+          }
+        ]
+      },
+      "seasonal_climatology_daily_cal": {
+        "n": 35405,
+        "mean": 0.10083,
+        "median": 0.024751,
+        "min": 9.1e-05,
+        "max": 0.88062,
+        "p90": 0.331657,
+        "p95": 0.49093,
+        "std": 0.162869,
+        "pct_below_15": 78.5,
+        "observed_positive_rate": 0.06115,
+        "brier_score": 0.063821,
+        "log_loss": 0.215426,
+        "ece": 0.045887,
+        "roc_auc": 0.81415,
+        "pr_auc": 0.204826,
+        "reliability_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.05,
+            "count": 21346,
+            "mean_predicted": 0.0103,
+            "observed_rate": 0.015132,
+            "gap": -0.004832
+          },
+          {
+            "bin_low": 0.05,
+            "bin_high": 0.15,
+            "count": 6446,
+            "mean_predicted": 0.088626,
+            "observed_rate": 0.089668,
+            "gap": -0.001042
+          },
+          {
+            "bin_low": 0.15,
+            "bin_high": 0.3,
+            "count": 3498,
+            "mean_predicted": 0.223504,
+            "observed_rate": 0.114637,
+            "gap": 0.108867
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.44,
+            "count": 1968,
+            "mean_predicted": 0.360001,
+            "observed_rate": 0.166667,
+            "gap": 0.193334
+          },
+          {
+            "bin_low": 0.44,
+            "bin_high": 0.6,
+            "count": 1155,
+            "mean_predicted": 0.518535,
+            "observed_rate": 0.213853,
+            "gap": 0.304682
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.8,
+            "count": 870,
+            "mean_predicted": 0.675285,
+            "observed_rate": 0.281609,
+            "gap": 0.393676
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 1.0,
+            "count": 122,
+            "mean_predicted": 0.836515,
+            "observed_rate": 0.352459,
+            "gap": 0.484056
+          }
+        ]
+      },
+      "seasonal_climatology_seasonal_cal": {
+        "n": 35405,
+        "mean": 0.050209,
+        "median": 0.030662,
+        "min": 0.001724,
+        "max": 0.37237,
+        "p90": 0.128197,
+        "p95": 0.171703,
+        "std": 0.056891,
+        "pct_below_15": 93.24,
+        "observed_positive_rate": 0.06115,
+        "brier_score": 0.052912,
+        "log_loss": 0.191866,
+        "ece": 0.010941,
+        "roc_auc": 0.81415,
+        "pr_auc": 0.204826,
+        "reliability_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.05,
+            "count": 22883,
+            "mean_predicted": 0.017427,
+            "observed_rate": 0.01984,
+            "gap": -0.002413
+          },
+          {
+            "bin_low": 0.05,
+            "bin_high": 0.15,
+            "count": 10129,
+            "mean_predicted": 0.087442,
+            "observed_rate": 0.111265,
+            "gap": -0.023823
+          },
+          {
+            "bin_low": 0.15,
+            "bin_high": 0.3,
+            "count": 2267,
+            "mean_predicted": 0.199228,
+            "observed_rate": 0.237759,
+            "gap": -0.038532
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.44,
+            "count": 126,
+            "mean_predicted": 0.329519,
+            "observed_rate": 0.357143,
+            "gap": -0.027624
+          }
+        ]
+      },
+      "seasonal_climatology_nf0_seasonal_cal": {
+        "n": 35405,
+        "mean": 0.053886,
+        "median": 0.035068,
+        "min": 0.001752,
+        "max": 0.37237,
+        "p90": 0.131302,
+        "p95": 0.173126,
+        "std": 0.057996,
+        "pct_below_15": 93.02,
+        "observed_positive_rate": 0.06115,
+        "brier_score": 0.052692,
+        "log_loss": 0.190265,
+        "ece": 0.008993,
+        "roc_auc": 0.816608,
+        "pr_auc": 0.207367,
+        "reliability_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.05,
+            "count": 21356,
+            "mean_predicted": 0.016886,
+            "observed_rate": 0.015452,
+            "gap": 0.001433
+          },
+          {
+            "bin_low": 0.05,
+            "bin_high": 0.15,
+            "count": 11577,
+            "mean_predicted": 0.089844,
+            "observed_rate": 0.106677,
+            "gap": -0.016833
+          },
+          {
+            "bin_low": 0.15,
+            "bin_high": 0.3,
+            "count": 2349,
+            "mean_predicted": 0.198585,
+            "observed_rate": 0.236271,
+            "gap": -0.037686
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.44,
+            "count": 123,
+            "mean_predicted": 0.330291,
+            "observed_rate": 0.365854,
+            "gap": -0.035563
+          }
+        ]
+      }
+    }
+  },
+  "feature_shift_comparison": {
+    "fishing_hours_recent": {
+      "daily_test_2024_mean": 1.0339,
+      "daily_test_2024_nonzero_pct": 7.22,
+      "daily_test_2024_p95": 2.6468,
+      "seas_val_nf1_mean": 1.2053,
+      "seas_val_nf1_nonzero_pct": 14.94,
+      "seas_test_nf1_mean": 1.3415,
+      "seas_test_nf1_nonzero_pct": 18.55,
+      "seas_test_nf0_mean": 1.3731,
+      "seas_test_nf0_nonzero_pct": 26.03
+    },
+    "fishing_hours_7d_mean": {
+      "daily_test_2024_mean": 1.0373,
+      "daily_test_2024_nonzero_pct": 21.51,
+      "daily_test_2024_p95": 5.2436,
+      "seas_val_nf1_mean": 1.2378,
+      "seas_val_nf1_nonzero_pct": 33.7,
+      "seas_test_nf1_mean": 1.3415,
+      "seas_test_nf1_nonzero_pct": 39.34,
+      "seas_test_nf0_mean": 1.3731,
+      "seas_test_nf0_nonzero_pct": 48.2
+    },
+    "fishing_hours_14d_mean": {
+      "daily_test_2024_mean": 1.0395,
+      "daily_test_2024_nonzero_pct": 30.56,
+      "daily_test_2024_p95": 5.2431,
+      "seas_val_nf1_mean": 1.2675,
+      "seas_val_nf1_nonzero_pct": 41.92,
+      "seas_test_nf1_mean": 1.3415,
+      "seas_test_nf1_nonzero_pct": 48.08,
+      "seas_test_nf0_mean": 1.3731,
+      "seas_test_nf0_nonzero_pct": 55.7
+    },
+    "fishing_hours_7d_pos_freq": {
+      "daily_test_2024_mean": 0.0728,
+      "daily_test_2024_nonzero_pct": 21.51,
+      "daily_test_2024_p95": 0.4286,
+      "seas_val_nf1_mean": 0.1513,
+      "seas_val_nf1_nonzero_pct": 33.7,
+      "seas_test_nf1_mean": 0.1855,
+      "seas_test_nf1_nonzero_pct": 39.34,
+      "seas_test_nf0_mean": 0.2603,
+      "seas_test_nf0_nonzero_pct": 48.2
+    },
+    "nbr_1ring_fishing_mean": {
+      "daily_test_2024_mean": 0.9497,
+      "daily_test_2024_nonzero_pct": 22.96,
+      "daily_test_2024_p95": 5.9029,
+      "seas_val_nf1_mean": 1.2591,
+      "seas_val_nf1_nonzero_pct": 44.31,
+      "seas_test_nf1_mean": 1.3557,
+      "seas_test_nf1_nonzero_pct": 51.24,
+      "seas_test_nf0_mean": 1.3888,
+      "seas_test_nf0_nonzero_pct": 60.02
+    },
+    "regional_fishing_hours_T": {
+      "daily_test_2024_mean": 100.2913,
+      "daily_test_2024_nonzero_pct": 79.18,
+      "daily_test_2024_p95": 336.231,
+      "seas_val_nf1_mean": 116.9147,
+      "seas_val_nf1_nonzero_pct": 79.58,
+      "seas_test_nf1_mean": 130.1224,
+      "seas_test_nf1_nonzero_pct": 84.93,
+      "seas_test_nf0_mean": 133.1899,
+      "seas_test_nf0_nonzero_pct": 86.3
+    }
+  },
+  "split_seasonality_analysis": [
+    {
+      "year": 2020,
+      "full_year_rate": 0.0857,
+      "jan1_mar17_rate": 0.1492,
+      "mar18_dec31_rate": 0.0718
+    },
+    {
+      "year": 2021,
+      "full_year_rate": 0.081,
+      "jan1_mar17_rate": 0.1125,
+      "mar18_dec31_rate": 0.0727
+    },
+    {
+      "year": 2022,
+      "full_year_rate": 0.0987,
+      "jan1_mar17_rate": 0.1727,
+      "mar18_dec31_rate": 0.0792
+    },
+    {
+      "year": 2023,
+      "full_year_rate": 0.0597,
+      "jan1_mar17_rate": 0.1118,
+      "mar18_dec31_rate": 0.0459
+    },
+    {
+      "year": 2024,
+      "full_year_rate": 0.0611,
+      "jan1_mar17_rate": 0.0921,
+      "mar18_dec31_rate": 0.0529
+    }
+  ],
+  "std_ddof_check": {
+    "inference_w7_std_ddof": 0,
+    "training_rolling7_std_ddof": 1,
+    "ratio_factor": 1.0801,
+    "note": "Minor difference only on single-cell 7-day rolling dispersion when active days vary."
+  },
+  "habitat_vs_empirical_2024": {
+    "spearman_habitat_vs_daily_prob_2024": 0.8899,
+    "spearman_habitat_vs_seasonal_prob_2024": 0.9414,
+    "bins": [
+      {
+        "bin": "[0.0, 0.2)",
+        "count": 14815,
+        "share_pct": 41.84,
+        "mean_habitat_score": 0.0497,
+        "observed_daily_fishing_rate": 0.0034,
+        "mean_daily_calibrated_prob": 0.0034,
+        "mean_seasonal_calibrated_prob": 0.0086
+      },
+      {
+        "bin": "[0.2, 0.4)",
+        "count": 4161,
+        "share_pct": 11.75,
+        "mean_habitat_score": 0.2998,
+        "observed_daily_fishing_rate": 0.0413,
+        "mean_daily_calibrated_prob": 0.0382,
+        "mean_seasonal_calibrated_prob": 0.0339
+      },
+      {
+        "bin": "[0.4, 0.6)",
+        "count": 6572,
+        "share_pct": 18.56,
+        "mean_habitat_score": 0.5084,
+        "observed_daily_fishing_rate": 0.0654,
+        "mean_daily_calibrated_prob": 0.0638,
+        "mean_seasonal_calibrated_prob": 0.0581
+      },
+      {
+        "bin": "[0.6, 0.8)",
+        "count": 9103,
+        "share_pct": 25.71,
+        "mean_habitat_score": 0.6901,
+        "observed_daily_fishing_rate": 0.1401,
+        "mean_daily_calibrated_prob": 0.1269,
+        "mean_seasonal_calibrated_prob": 0.1075
+      },
+      {
+        "bin": "[0.8, 1.0)",
+        "count": 754,
+        "share_pct": 2.13,
+        "mean_habitat_score": 0.8251,
+        "observed_daily_fishing_rate": 0.3156,
+        "mean_daily_calibrated_prob": 0.2602,
+        "mean_seasonal_calibrated_prob": 0.1972
+      }
+    ]
+  },
+  "treeshap_group_summary": {
+    "daily_test_high_500": {
+      "base_logodds": 0.011,
+      "groups": [
+        {
+          "group": "self_ais_history",
+          "n_features": 10,
+          "mean_signed_logodds": 2.9968,
+          "mean_abs_logodds": 2.9968
+        },
+        {
+          "group": "spatial_neighbor_ais",
+          "n_features": 7,
+          "mean_signed_logodds": 0.4641,
+          "mean_abs_logodds": 0.4842
+        },
+        {
+          "group": "stage1_habitat_score",
+          "n_features": 1,
+          "mean_signed_logodds": 0.1256,
+          "mean_abs_logodds": 0.1279
+        },
+        {
+          "group": "calendar_and_geo",
+          "n_features": 9,
+          "mean_signed_logodds": 0.0722,
+          "mean_abs_logodds": 0.1216
+        },
+        {
+          "group": "waves_wind_currents",
+          "n_features": 9,
+          "mean_signed_logodds": -0.0358,
+          "mean_abs_logodds": 0.0609
+        },
+        {
+          "group": "bathymetry_depth_slope",
+          "n_features": 2,
+          "mean_signed_logodds": 0.0383,
+          "mean_abs_logodds": 0.0445
+        },
+        {
+          "group": "chlorophyll_a_blooms",
+          "n_features": 7,
+          "mean_signed_logodds": 0.0183,
+          "mean_abs_logodds": 0.0267
+        },
+        {
+          "group": "sst_and_thermal_front",
+          "n_features": 4,
+          "mean_signed_logodds": -0.0013,
+          "mean_abs_logodds": 0.008
+        }
+      ]
+    },
+    "daily_test_low_500": {
+      "base_logodds": 0.011,
+      "groups": [
+        {
+          "group": "self_ais_history",
+          "n_features": 10,
+          "mean_signed_logodds": -2.0192,
+          "mean_abs_logodds": 2.0192
+        },
+        {
+          "group": "calendar_and_geo",
+          "n_features": 9,
+          "mean_signed_logodds": -1.8005,
+          "mean_abs_logodds": 1.8005
+        },
+        {
+          "group": "spatial_neighbor_ais",
+          "n_features": 7,
+          "mean_signed_logodds": -0.7319,
+          "mean_abs_logodds": 0.7319
+        },
+        {
+          "group": "stage1_habitat_score",
+          "n_features": 1,
+          "mean_signed_logodds": -0.5506,
+          "mean_abs_logodds": 0.5506
+        },
+        {
+          "group": "sst_and_thermal_front",
+          "n_features": 4,
+          "mean_signed_logodds": -0.4853,
+          "mean_abs_logodds": 0.4857
+        },
+        {
+          "group": "bathymetry_depth_slope",
+          "n_features": 2,
+          "mean_signed_logodds": -0.4778,
+          "mean_abs_logodds": 0.4788
+        },
+        {
+          "group": "waves_wind_currents",
+          "n_features": 9,
+          "mean_signed_logodds": -0.2144,
+          "mean_abs_logodds": 0.2462
+        },
+        {
+          "group": "chlorophyll_a_blooms",
+          "n_features": 7,
+          "mean_signed_logodds": -0.0669,
+          "mean_abs_logodds": 0.0691
+        }
+      ]
+    },
+    "seasonal_test_high_500": {
+      "base_logodds": 0.011,
+      "groups": [
+        {
+          "group": "self_ais_history",
+          "n_features": 10,
+          "mean_signed_logodds": 2.8022,
+          "mean_abs_logodds": 2.8022
+        },
+        {
+          "group": "spatial_neighbor_ais",
+          "n_features": 7,
+          "mean_signed_logodds": 0.4847,
+          "mean_abs_logodds": 0.485
+        },
+        {
+          "group": "stage1_habitat_score",
+          "n_features": 1,
+          "mean_signed_logodds": 0.1485,
+          "mean_abs_logodds": 0.1485
+        },
+        {
+          "group": "calendar_and_geo",
+          "n_features": 9,
+          "mean_signed_logodds": 0.0963,
+          "mean_abs_logodds": 0.1129
+        },
+        {
+          "group": "waves_wind_currents",
+          "n_features": 9,
+          "mean_signed_logodds": -0.03,
+          "mean_abs_logodds": 0.0597
+        },
+        {
+          "group": "bathymetry_depth_slope",
+          "n_features": 2,
+          "mean_signed_logodds": 0.0525,
+          "mean_abs_logodds": 0.0558
+        },
+        {
+          "group": "chlorophyll_a_blooms",
+          "n_features": 7,
+          "mean_signed_logodds": 0.0174,
+          "mean_abs_logodds": 0.0252
+        },
+        {
+          "group": "sst_and_thermal_front",
+          "n_features": 4,
+          "mean_signed_logodds": 0.0014,
+          "mean_abs_logodds": 0.0047
+        }
+      ]
+    },
+    "seasonal_test_low_500": {
+      "base_logodds": 0.011,
+      "groups": [
+        {
+          "group": "self_ais_history",
+          "n_features": 10,
+          "mean_signed_logodds": -2.0167,
+          "mean_abs_logodds": 2.0167
+        },
+        {
+          "group": "calendar_and_geo",
+          "n_features": 9,
+          "mean_signed_logodds": -1.8035,
+          "mean_abs_logodds": 1.8035
+        },
+        {
+          "group": "spatial_neighbor_ais",
+          "n_features": 7,
+          "mean_signed_logodds": -0.7336,
+          "mean_abs_logodds": 0.7336
+        },
+        {
+          "group": "stage1_habitat_score",
+          "n_features": 1,
+          "mean_signed_logodds": -0.5511,
+          "mean_abs_logodds": 0.5511
+        },
+        {
+          "group": "sst_and_thermal_front",
+          "n_features": 4,
+          "mean_signed_logodds": -0.4794,
+          "mean_abs_logodds": 0.4798
+        },
+        {
+          "group": "bathymetry_depth_slope",
+          "n_features": 2,
+          "mean_signed_logodds": -0.478,
+          "mean_abs_logodds": 0.4789
+        },
+        {
+          "group": "waves_wind_currents",
+          "n_features": 9,
+          "mean_signed_logodds": -0.2189,
+          "mean_abs_logodds": 0.2502
+        },
+        {
+          "group": "chlorophyll_a_blooms",
+          "n_features": 7,
+          "mean_signed_logodds": -0.0661,
+          "mean_abs_logodds": 0.0684
+        }
+      ]
+    }
+  },
+  "threshold_analysis": {
+    "validation_prior": 0.045946,
+    "test_prior": 0.06115,
+    "seasonal_val_2023_sweep": [
+      {
+        "threshold": 0.04,
+        "precision": 0.1008,
+        "recall": 0.8494,
+        "f1": 0.1802,
+        "spatial_coverage_pct": 38.73,
+        "flagged_observed_rate": 0.1008,
+        "flagged_lift_vs_prior": 2.19,
+        "tp": 1094,
+        "fp": 9762,
+        "fn": 194
+      },
+      {
+        "threshold": 0.06,
+        "precision": 0.1183,
+        "recall": 0.6669,
+        "f1": 0.2009,
+        "spatial_coverage_pct": 25.91,
+        "flagged_observed_rate": 0.1183,
+        "flagged_lift_vs_prior": 2.57,
+        "tp": 859,
+        "fp": 6405,
+        "fn": 429
+      },
+      {
+        "threshold": 0.08,
+        "precision": 0.1305,
+        "recall": 0.5264,
+        "f1": 0.2092,
+        "spatial_coverage_pct": 18.53,
+        "flagged_observed_rate": 0.1305,
+        "flagged_lift_vs_prior": 2.84,
+        "tp": 678,
+        "fp": 4517,
+        "fn": 610
+      },
+      {
+        "threshold": 0.1,
+        "precision": 0.1412,
+        "recall": 0.4387,
+        "f1": 0.2136,
+        "spatial_coverage_pct": 14.28,
+        "flagged_observed_rate": 0.1412,
+        "flagged_lift_vs_prior": 3.07,
+        "tp": 565,
+        "fp": 3437,
+        "fn": 723
+      },
+      {
+        "threshold": 0.12,
+        "precision": 0.1581,
+        "recall": 0.3564,
+        "f1": 0.219,
+        "spatial_coverage_pct": 10.36,
+        "flagged_observed_rate": 0.1581,
+        "flagged_lift_vs_prior": 3.44,
+        "tp": 459,
+        "fp": 2444,
+        "fn": 829
+      },
+      {
+        "threshold": 0.15,
+        "precision": 0.1765,
+        "recall": 0.2384,
+        "f1": 0.2028,
+        "spatial_coverage_pct": 6.2,
+        "flagged_observed_rate": 0.1765,
+        "flagged_lift_vs_prior": 3.84,
+        "tp": 307,
+        "fp": 1432,
+        "fn": 981
+      },
+      {
+        "threshold": 0.18,
+        "precision": 0.1822,
+        "recall": 0.1623,
+        "f1": 0.1717,
+        "spatial_coverage_pct": 4.09,
+        "flagged_observed_rate": 0.1822,
+        "flagged_lift_vs_prior": 3.97,
+        "tp": 209,
+        "fp": 938,
+        "fn": 1079
+      },
+      {
+        "threshold": 0.2,
+        "precision": 0.1963,
+        "recall": 0.1335,
+        "f1": 0.159,
+        "spatial_coverage_pct": 3.12,
+        "flagged_observed_rate": 0.1963,
+        "flagged_lift_vs_prior": 4.27,
+        "tp": 172,
+        "fp": 704,
+        "fn": 1116
+      },
+      {
+        "threshold": 0.23,
+        "precision": 0.1812,
+        "recall": 0.0644,
+        "f1": 0.0951,
+        "spatial_coverage_pct": 1.63,
+        "flagged_observed_rate": 0.1812,
+        "flagged_lift_vs_prior": 3.94,
+        "tp": 83,
+        "fp": 375,
+        "fn": 1205
+      },
+      {
+        "threshold": 0.25,
+        "precision": 0.1859,
+        "recall": 0.0388,
+        "f1": 0.0642,
+        "spatial_coverage_pct": 0.96,
+        "flagged_observed_rate": 0.1859,
+        "flagged_lift_vs_prior": 4.05,
+        "tp": 50,
+        "fp": 219,
+        "fn": 1238
+      },
+      {
+        "threshold": 0.3,
+        "precision": 0.1416,
+        "recall": 0.0124,
+        "f1": 0.0228,
+        "spatial_coverage_pct": 0.4,
+        "flagged_observed_rate": 0.1416,
+        "flagged_lift_vs_prior": 3.08,
+        "tp": 16,
+        "fp": 97,
+        "fn": 1272
+      },
+      {
+        "threshold": 0.35,
+        "precision": 0.2308,
+        "recall": 0.0023,
+        "f1": 0.0046,
+        "spatial_coverage_pct": 0.05,
+        "flagged_observed_rate": 0.2308,
+        "flagged_lift_vs_prior": 5.02,
+        "tp": 3,
+        "fp": 10,
+        "fn": 1285
+      }
+    ],
+    "daily_val_2023_sweep": [
+      {
+        "threshold": 0.04,
+        "precision": 0.1669,
+        "recall": 0.8672,
+        "f1": 0.28,
+        "spatial_coverage_pct": 23.87,
+        "flagged_observed_rate": 0.1669,
+        "flagged_lift_vs_prior": 3.63,
+        "tp": 1117,
+        "fp": 5574,
+        "fn": 171
+      },
+      {
+        "threshold": 0.06,
+        "precision": 0.219,
+        "recall": 0.7857,
+        "f1": 0.3425,
+        "spatial_coverage_pct": 16.49,
+        "flagged_observed_rate": 0.219,
+        "flagged_lift_vs_prior": 4.77,
+        "tp": 1012,
+        "fp": 3610,
+        "fn": 276
+      },
+      {
+        "threshold": 0.08,
+        "precision": 0.2628,
+        "recall": 0.7081,
+        "f1": 0.3834,
+        "spatial_coverage_pct": 12.38,
+        "flagged_observed_rate": 0.2628,
+        "flagged_lift_vs_prior": 5.72,
+        "tp": 912,
+        "fp": 2558,
+        "fn": 376
+      },
+      {
+        "threshold": 0.1,
+        "precision": 0.2992,
+        "recall": 0.6584,
+        "f1": 0.4115,
+        "spatial_coverage_pct": 10.11,
+        "flagged_observed_rate": 0.2992,
+        "flagged_lift_vs_prior": 6.51,
+        "tp": 848,
+        "fp": 1986,
+        "fn": 440
+      },
+      {
+        "threshold": 0.12,
+        "precision": 0.3277,
+        "recall": 0.6157,
+        "f1": 0.4277,
+        "spatial_coverage_pct": 8.63,
+        "flagged_observed_rate": 0.3277,
+        "flagged_lift_vs_prior": 7.13,
+        "tp": 793,
+        "fp": 1627,
+        "fn": 495
+      },
+      {
+        "threshold": 0.15,
+        "precision": 0.3677,
+        "recall": 0.5699,
+        "f1": 0.447,
+        "spatial_coverage_pct": 7.12,
+        "flagged_observed_rate": 0.3677,
+        "flagged_lift_vs_prior": 8.0,
+        "tp": 734,
+        "fp": 1262,
+        "fn": 554
+      },
+      {
+        "threshold": 0.18,
+        "precision": 0.4018,
+        "recall": 0.5241,
+        "f1": 0.4549,
+        "spatial_coverage_pct": 5.99,
+        "flagged_observed_rate": 0.4018,
+        "flagged_lift_vs_prior": 8.74,
+        "tp": 675,
+        "fp": 1005,
+        "fn": 613
+      },
+      {
+        "threshold": 0.2,
+        "precision": 0.4262,
+        "recall": 0.5,
+        "f1": 0.4602,
+        "spatial_coverage_pct": 5.39,
+        "flagged_observed_rate": 0.4262,
+        "flagged_lift_vs_prior": 9.28,
+        "tp": 644,
+        "fp": 867,
+        "fn": 644
+      },
+      {
+        "threshold": 0.23,
+        "precision": 0.4569,
+        "recall": 0.4689,
+        "f1": 0.4628,
+        "spatial_coverage_pct": 4.72,
+        "flagged_observed_rate": 0.4569,
+        "flagged_lift_vs_prior": 9.94,
+        "tp": 604,
+        "fp": 718,
+        "fn": 684
+      },
+      {
+        "threshold": 0.25,
+        "precision": 0.4719,
+        "recall": 0.4503,
+        "f1": 0.4609,
+        "spatial_coverage_pct": 4.38,
+        "flagged_observed_rate": 0.4719,
+        "flagged_lift_vs_prior": 10.27,
+        "tp": 580,
+        "fp": 649,
+        "fn": 708
+      },
+      {
+        "threshold": 0.3,
+        "precision": 0.5194,
+        "recall": 0.4045,
+        "f1": 0.4548,
+        "spatial_coverage_pct": 3.58,
+        "flagged_observed_rate": 0.5194,
+        "flagged_lift_vs_prior": 11.31,
+        "tp": 521,
+        "fp": 482,
+        "fn": 767
+      },
+      {
+        "threshold": 0.35,
+        "precision": 0.537,
+        "recall": 0.361,
+        "f1": 0.4318,
+        "spatial_coverage_pct": 3.09,
+        "flagged_observed_rate": 0.537,
+        "flagged_lift_vs_prior": 11.69,
+        "tp": 465,
+        "fp": 401,
+        "fn": 823
+      }
+    ],
+    "seasonal_test_2024_at_validated_thresholds": [
+      {
+        "threshold": 0.08,
+        "precision": 0.1659,
+        "recall": 0.5783,
+        "f1": 0.2578,
+        "spatial_coverage_pct": 21.32,
+        "flagged_observed_rate": 0.1659,
+        "flagged_lift_vs_prior": 2.71,
+        "tp": 1252,
+        "fp": 6295,
+        "fn": 913
+      },
+      {
+        "threshold": 0.1,
+        "precision": 0.1809,
+        "recall": 0.4887,
+        "f1": 0.264,
+        "spatial_coverage_pct": 16.52,
+        "flagged_observed_rate": 0.1809,
+        "flagged_lift_vs_prior": 2.96,
+        "tp": 1058,
+        "fp": 4792,
+        "fn": 1107
+      },
+      {
+        "threshold": 0.12,
+        "precision": 0.2099,
+        "recall": 0.3986,
+        "f1": 0.275,
+        "spatial_coverage_pct": 11.61,
+        "flagged_observed_rate": 0.2099,
+        "flagged_lift_vs_prior": 3.43,
+        "tp": 863,
+        "fp": 3248,
+        "fn": 1302
+      },
+      {
+        "threshold": 0.15,
+        "precision": 0.244,
+        "recall": 0.2697,
+        "f1": 0.2563,
+        "spatial_coverage_pct": 6.76,
+        "flagged_observed_rate": 0.244,
+        "flagged_lift_vs_prior": 3.99,
+        "tp": 584,
+        "fp": 1809,
+        "fn": 1581
+      },
+      {
+        "threshold": 0.18,
+        "precision": 0.2582,
+        "recall": 0.1861,
+        "f1": 0.2163,
+        "spatial_coverage_pct": 4.41,
+        "flagged_observed_rate": 0.2582,
+        "flagged_lift_vs_prior": 4.22,
+        "tp": 403,
+        "fp": 1158,
+        "fn": 1762
+      }
+    ],
+    "daily_test_2024_at_validated_thresholds": [
+      {
+        "threshold": 0.15,
+        "precision": 0.4226,
+        "recall": 0.6633,
+        "f1": 0.5163,
+        "spatial_coverage_pct": 9.6,
+        "flagged_observed_rate": 0.4226,
+        "flagged_lift_vs_prior": 6.91,
+        "tp": 1436,
+        "fp": 1962,
+        "fn": 729
+      },
+      {
+        "threshold": 0.2,
+        "precision": 0.4738,
+        "recall": 0.5889,
+        "f1": 0.5251,
+        "spatial_coverage_pct": 7.6,
+        "flagged_observed_rate": 0.4738,
+        "flagged_lift_vs_prior": 7.75,
+        "tp": 1275,
+        "fp": 1416,
+        "fn": 890
+      },
+      {
+        "threshold": 0.23,
+        "precision": 0.5072,
+        "recall": 0.5561,
+        "f1": 0.5305,
+        "spatial_coverage_pct": 6.71,
+        "flagged_observed_rate": 0.5072,
+        "flagged_lift_vs_prior": 8.29,
+        "tp": 1204,
+        "fp": 1170,
+        "fn": 961
+      },
+      {
+        "threshold": 0.25,
+        "precision": 0.5265,
+        "recall": 0.5376,
+        "f1": 0.532,
+        "spatial_coverage_pct": 6.24,
+        "flagged_observed_rate": 0.5265,
+        "flagged_lift_vs_prior": 8.61,
+        "tp": 1164,
+        "fp": 1047,
+        "fn": 1001
+      },
+      {
+        "threshold": 0.3,
+        "precision": 0.5659,
+        "recall": 0.4836,
+        "f1": 0.5215,
+        "spatial_coverage_pct": 5.23,
+        "flagged_observed_rate": 0.5659,
+        "flagged_lift_vs_prior": 9.26,
+        "tp": 1047,
+        "fp": 803,
+        "fn": 1118
+      }
+    ]
+  },
+  "monthly_2024_breakdown": [
+    {
+      "month": 1,
+      "n": 3007,
+      "observed_rate": 0.0702,
+      "mean_daily_prob": 0.0623,
+      "mean_seasonal_prob": 0.0557,
+      "max_seasonal_prob": 0.332,
+      "mean_habitat_score": 0.4257
+    },
+    {
+      "month": 2,
+      "n": 2813,
+      "observed_rate": 0.1294,
+      "mean_daily_prob": 0.1041,
+      "mean_seasonal_prob": 0.0787,
+      "max_seasonal_prob": 0.3645,
+      "mean_habitat_score": 0.4856
+    },
+    {
+      "month": 3,
+      "n": 3007,
+      "observed_rate": 0.0625,
+      "mean_daily_prob": 0.0597,
+      "mean_seasonal_prob": 0.0756,
+      "max_seasonal_prob": 0.3724,
+      "mean_habitat_score": 0.4494
+    },
+    {
+      "month": 4,
+      "n": 2910,
+      "observed_rate": 0.1296,
+      "mean_daily_prob": 0.1007,
+      "mean_seasonal_prob": 0.0587,
+      "max_seasonal_prob": 0.3568,
+      "mean_habitat_score": 0.3942
+    },
+    {
+      "month": 5,
+      "n": 3007,
+      "observed_rate": 0.0974,
+      "mean_daily_prob": 0.0909,
+      "mean_seasonal_prob": 0.0421,
+      "max_seasonal_prob": 0.2536,
+      "mean_habitat_score": 0.2924
+    },
+    {
+      "month": 6,
+      "n": 2910,
+      "observed_rate": 0.0031,
+      "mean_daily_prob": 0.0012,
+      "mean_seasonal_prob": 0.0048,
+      "max_seasonal_prob": 0.0952,
+      "mean_habitat_score": 0.0222
+    },
+    {
+      "month": 7,
+      "n": 3007,
+      "observed_rate": 0.0,
+      "mean_daily_prob": 0.0004,
+      "mean_seasonal_prob": 0.0035,
+      "max_seasonal_prob": 0.0738,
+      "mean_habitat_score": 0.0113
+    },
+    {
+      "month": 8,
+      "n": 3007,
+      "observed_rate": 0.0323,
+      "mean_daily_prob": 0.0276,
+      "mean_seasonal_prob": 0.0267,
+      "max_seasonal_prob": 0.2297,
+      "mean_habitat_score": 0.2011
+    },
+    {
+      "month": 9,
+      "n": 2910,
+      "observed_rate": 0.0251,
+      "mean_daily_prob": 0.029,
+      "mean_seasonal_prob": 0.048,
+      "max_seasonal_prob": 0.352,
+      "mean_habitat_score": 0.3622
+    },
+    {
+      "month": 10,
+      "n": 3007,
+      "observed_rate": 0.0382,
+      "mean_daily_prob": 0.0455,
+      "mean_seasonal_prob": 0.0691,
+      "max_seasonal_prob": 0.3223,
+      "mean_habitat_score": 0.4835
+    },
+    {
+      "month": 11,
+      "n": 2910,
+      "observed_rate": 0.1055,
+      "mean_daily_prob": 0.1046,
+      "mean_seasonal_prob": 0.078,
+      "max_seasonal_prob": 0.3335,
+      "mean_habitat_score": 0.5505
+    },
+    {
+      "month": 12,
+      "n": 2910,
+      "observed_rate": 0.045,
+      "mean_daily_prob": 0.0484,
+      "mean_seasonal_prob": 0.0635,
+      "max_seasonal_prob": 0.3563,
+      "mean_habitat_score": 0.4783
+    }
+  ],
+  "regional_2024_breakdown": [
+    {
+      "district_band": "Mumbai/Thane (18.5-19.4)",
+      "n_cells": 18,
+      "n_obs": 6570,
+      "observed_rate": 0.0196,
+      "mean_daily_prob": 0.0222,
+      "mean_seasonal_prob": 0.0366,
+      "mean_habitat_score": 0.2625,
+      "mean_seasonal_lift_vs_val_prior": 0.8
+    },
+    {
+      "district_band": "Palghar (19.4-20.25)",
+      "n_cells": 9,
+      "n_obs": 3285,
+      "observed_rate": 0.0003,
+      "mean_daily_prob": 0.0023,
+      "mean_seasonal_prob": 0.0107,
+      "mean_habitat_score": 0.0743,
+      "mean_seasonal_lift_vs_val_prior": 0.23
+    },
+    {
+      "district_band": "Raigad (17.5-18.5)",
+      "n_cells": 20,
+      "n_obs": 7300,
+      "observed_rate": 0.007,
+      "mean_daily_prob": 0.0153,
+      "mean_seasonal_prob": 0.044,
+      "mean_habitat_score": 0.3431,
+      "mean_seasonal_lift_vs_val_prior": 0.96
+    },
+    {
+      "district_band": "Ratnagiri (16.5-17.5)",
+      "n_cells": 23,
+      "n_obs": 8395,
+      "observed_rate": 0.0683,
+      "mean_daily_prob": 0.063,
+      "mean_seasonal_prob": 0.0556,
+      "mean_habitat_score": 0.4047,
+      "mean_seasonal_lift_vs_val_prior": 1.21
+    },
+    {
+      "district_band": "Sindhudurg (15.5-16.5)",
+      "n_cells": 27,
+      "n_obs": 9855,
+      "observed_rate": 0.1432,
+      "mean_daily_prob": 0.1203,
+      "mean_seasonal_prob": 0.0724,
+      "mean_habitat_score": 0.4423,
+      "mean_seasonal_lift_vs_val_prior": 1.58
+    }
+  ]
+}

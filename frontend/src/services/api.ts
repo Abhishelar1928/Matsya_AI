@@ -7,6 +7,7 @@
 
 import type { HealthResponse } from '../types/health';
 import type {
+  CommunityMapSummary,
   DistrictWarningsResponse,
   MapSummaryResponse,
   MarineForecast,
@@ -77,4 +78,13 @@ export async function fetchDistrictWarnings(): Promise<DistrictWarningsResponse>
   const response = await fetch(`${API_BASE}/marine/district-warnings`);
   if (!response.ok) throw new Error(`District warnings failed: ${response.status}`);
   return response.json() as Promise<DistrictWarningsResponse>;
+}
+
+/**
+ * Privacy-aware aggregated 0.25-deg community observations (never exposes exact trip coordinates).
+ */
+export async function fetchCommunityMapAggregated(): Promise<CommunityMapSummary> {
+  const response = await fetch(`${API_BASE}/community/map/aggregated`);
+  if (!response.ok) throw new Error(`Community map failed: ${response.status}`);
+  return response.json() as Promise<CommunityMapSummary>;
 }

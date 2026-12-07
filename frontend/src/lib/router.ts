@@ -1,13 +1,13 @@
 /**
  * Minimal hash router — no dependency, works offline and on static hosting.
- * Format: #/<route>?key=value  (legacy "#expedition" maps to navigation).
+ * Format: #/<route>?key=value (default route: home).
  */
 
 import { useEffect, useState } from 'react';
 
-export type RouteId = 'overview' | 'zones' | 'map' | 'safety' | 'weather' | 'navigation' | 'districts';
+export type RouteId = 'home' | 'overview' | 'zones' | 'map' | 'safety' | 'weather' | 'navigation' | 'districts' | 'community';
 
-export const ROUTES: RouteId[] = ['overview', 'zones', 'map', 'safety', 'weather', 'navigation', 'districts'];
+export const ROUTES: RouteId[] = ['home', 'overview', 'zones', 'map', 'safety', 'weather', 'navigation', 'districts', 'community'];
 
 export interface Location {
   route: RouteId;
@@ -16,9 +16,13 @@ export interface Location {
 
 export function parseHash(hash: string): Location {
   const raw = hash.replace(/^#\/?/, '');
+  if (!raw || raw.startsWith('?')) {
+    const query = raw.includes('?') ? raw.split('?')[1] : '';
+    return { route: 'home', params: new URLSearchParams(query) };
+  }
   if (raw === 'expedition') return { route: 'navigation', params: new URLSearchParams() };
   const [path, query = ''] = raw.split('?');
-  const route = (ROUTES as string[]).includes(path) ? (path as RouteId) : 'overview';
+  const route = (ROUTES as string[]).includes(path) ? (path as RouteId) : 'home';
   return { route, params: new URLSearchParams(query) };
 }
 
@@ -26,6 +30,7 @@ export function href(route: RouteId, params?: Record<string, string | number | u
   const q = new URLSearchParams();
   Object.entries(params ?? {}).forEach(([k, v]) => { if (v !== undefined) q.set(k, String(v)); });
   const qs = q.toString();
+  if (route === 'home') return `#/${qs ? `?${qs}` : ''}`;
   return `#/${route}${qs ? `?${qs}` : ''}`;
 }
 

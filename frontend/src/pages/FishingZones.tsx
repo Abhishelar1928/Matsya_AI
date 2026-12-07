@@ -8,6 +8,13 @@ import { useData } from '../lib/data';
 import { DISTRICTS, districtLabel, districtOf } from '../lib/districts';
 import { fmtCoord, fmtDate, fmtDateTime, fmtPct, parseKm } from '../lib/format';
 import { useLang } from '../lib/lang';
+import {
+  formatDataSourceLabel,
+  formatPredictionMode,
+  formatRelativeLift,
+  getBaselineProbability,
+  getRelativeActivityLift,
+} from '../lib/predictionMetrics';
 import { href, navigate, type Location } from '../lib/router';
 import { freshnessMeta } from '../lib/status';
 import { Disclaimer, PageState } from './shared';
@@ -153,11 +160,14 @@ function PredictionsTab() {
   const pMode = preds[0]?.prediction_mode ?? data.metadata.prediction_mode ?? 'daily_operational';
   const isSeasonal = pMode === 'seasonal_climatology';
   const anchorDate = preds[0]?.seasonal_anchor_date ?? data.metadata.seasonal_anchor_date ?? null;
+  const baselineProb = getBaselineProbability(preds[0], data.metadata);
   const hasHabitat = preds.some((r) => r.habitat_suitability_score != null);
 
   const rows = useMemo(() => preds.map((p) => ({
-    ...p, district: districtOf(data.landing_centres, p.latitude, p.longitude) ?? '—',
-  })).sort((a, b) => b.predicted_apparent_fishing_probability - a.predicted_apparent_fishing_probability), [preds, data.landing_centres]);
+    ...p,
+    district: districtOf(data.landing_centres, p.latitude, p.longitude) ?? '—',
+    lift: getRelativeActivityLift(p, data.metadata),
+  })).sort((a, b) => b.predicted_apparent_fishing_probability - a.predicted_apparent_fishing_probability), [preds, data]);
 
   const filtered = rows.filter((r) => district === 'all' || r.district === district);
   const high = rows.filter((r) => r.predicted_apparent_fishing_binary === 1).length;
@@ -178,21 +188,21 @@ function PredictionsTab() {
           icon={Gauge}
           value={threshold != null ? fmtPct(threshold) : '—'}
           sub={calLabel
-            ? tr(`Validated · ${calLabel} calibrated`, `प्रमाणित · ${calLabel} कॅलिब्रेटेड`)
-            : tr('Validated on 2023 hold-out data', '2023 चाचणी डेटावर प्रमाणित')}
+            ? tr(`Baseline ${fmtPct(baselineProb, 1)} · ${calLabel} calibrated`, `आधारभूत ${fmtPct(baselineProb, 1)} · ${calLabel} कॅलिब्रेटेड`)
+            : tr(`Baseline ${fmtPct(baselineProb, 1)}`, `आधारभूत ${fmtPct(baselineProb, 1)}`)}
         />
         <Metric
-          label={isSeasonal ? tr('Seasonal basis', 'हंगामी आधार') : tr('Prediction for', 'अंदाज')}
+          label={formatPredictionMode(pMode, mr)}
           value={<span style={{ fontSize: 20 }}>{isSeasonal && anchorDate ? anchorDate : fmtDateTime(data.metadata.prediction_timestamp)}</span>}
-          sub={isSeasonal ? tr(`${data.metadata.model_version} · 2020–2024 climatology`, `${data.metadata.model_version} · २०२०–२०२४ संदर्भ`) : data.metadata.model_version}
+          sub={formatDataSourceLabel(pMode, mr)}
         />
       </div>
 
       <div className="grid-2">
-        <Card title={tr('Distribution of predicted activity', 'अपेक्षित हालचालीचे वितरण')} subtitle={tr('Number of grid cells by predicted probability', 'अपेक्षित संभाव्यतेनुसार ग्रिड क्षेत्रांची संख्या')}>
+        <Card title={tr('Distribution of calibrated probabilities', 'कॅलिब्रेटेड संभाव्यतेचे वितरण')} subtitle={tr('Calibrated daily probability (>1.0 h AIS activity) across grid cells', 'ग्रिड क्षेत्रांवरील दैनिक मासेमारी संभाव्यता वितरण')}>
           <Histogram
             bins={bins}
-            xLabel={tr('Predicted probability', 'अपेक्षित संभाव्यता')}
+            xLabel={tr('Calibrated daily probability', 'दैनिक संभाव्यता')}
             yLabel={tr('Cells', 'क्षेत्रे')}
             marker={threshold != null ? { value: threshold, label: tr('Threshold', 'मर्यादा') } : undefined}
             ariaLabel={tr('Histogram of predicted activity probabilities', 'अपेक्षित हालचालींचा आलेख')}
@@ -206,16 +216,16 @@ function PredictionsTab() {
         </Card>
         <Card title={tr('How to read this', 'हे कसे वाचावे')}>
           <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 8, color: 'var(--text-secondary)', fontSize: 13 }}>
-            <li>{tr('GFW pattern (blue grid): shows where AIS-equipped commercial vessels historically operated in this seasonal window (2020–2024 climatology when live AIS is absent).', 'GFW पॅटर्न (निळा ग्रिड): या हंगामात AIS-सज्ज नौका ऐतिहासिकदृष्ट्या कुठे कार्यरत होत्या ते दाखवतो.')}</li>
-            <li>{tr('Ocean habitat score (Stage 1): scores environmental favourability from SST fronts, ESA CCI Chlorophyll-a, and 30 arc-sec bathymetry with zero vessel history.', 'सागरी अधिवास गुण (टप्पा १): नौका इतिहासाशिवाय SST, क्लोरोफिल-अ आणि खोलीवरून पर्यावरणीय अनुकूलता मोजतो.')}</li>
-            <li>{tr('INCOIS PFZ advisories (green pins): live satellite-derived coastal potential fishing zones that also cover small nearshore artisanal boats missed by AIS.', 'INCOIS PFZ सल्ला (हिरवे पिन): AIS मध्ये न दिसणाऱ्या लहान किनारी नौकांसाठी उपयुक्त अधिकृत थेट उपग्रह सल्ला.')}</li>
-            <li>{tr('Marine SafetyGate (badges): always evaluated independently from IMD warnings and wave/wind thresholds — never inferred from fishing scores.', 'सागरी सुरक्षा (SafetyGate): हवामान आणि लाटांच्या मर्यादेवर आधारित स्वतंत्र तपासणी — मासेमारी गुणांपासून पूर्णपणे वेगळी.')}</li>
+            <li>{tr(`Fishing Probability (Stage 2, Platt-calibrated): calibrated daily probability of >1.0 h commercial AIS activity (historical baseline ${fmtPct(baselineProb, 1)}; peak seasonal ~28–37% without live vessel tracks).`, `मासेमारी संभाव्यता (टप्पा २): >1.0 तास दैनिक AIS हालचालीची प्रमाणित संभाव्यता (आधारभूत ${fmtPct(baselineProb, 1)}).`)}</li>
+            <li>{tr('Relative Activity Lift: compares each cell to the historical daily baseline (e.g. 3.4× baseline identifies seasonal hotspots cleanly without inflating calibrated probabilities).', 'सापेक्ष हालचाल (Lift): प्रत्येक क्षेत्राची ऐतिहासिक सरासरीशी तुलना (उदा. 3.4× आधारभूत).')}</li>
+            <li>{tr('Habitat Suitability Index (Stage 1): balanced-class oceanographic favourability from SST fronts, Chl-a, and GEBCO bathymetry — an environmental indicator, NOT a daily fishing probability.', 'अधिवास योग्यता निर्देशांक (टप्पा १): SST, क्लोरोफिल-अ आणि खोलीवरून पर्यावरणीय अनुकूलता — ही दैनिक संभाव्यता नाही.')}</li>
+            <li>{tr('INCOIS PFZ & Marine SafetyGate: live satellite coastal advisories and independent IMD wave/wind safety checks.', 'INCOIS PFZ आणि सुरक्षा तपासणी: उपग्रह आधारित किनारी सल्ला आणि स्वतंत्र हवामान सुरक्षा.')}</li>
           </ul>
         </Card>
       </div>
 
       <Card
-        title={tr('Cells ranked by predicted activity', 'अपेक्षित हालचालीनुसार क्रमवारी')}
+        title={tr('Cells ranked by calibrated fishing probability', 'प्रमाणित संभाव्यतेनुसार क्रमवारी')}
         actions={
           <div style={{ width: 200 }}>
             <select className="select" value={district} onChange={(e) => setDistrict(e.target.value)} aria-label={tr('District', 'जिल्हा')}>
@@ -232,8 +242,9 @@ function PredictionsTab() {
               <tr>
                 <th>{tr('Location', 'स्थान')}</th>
                 <th>{tr('District', 'जिल्हा')}</th>
-                <th style={{ width: '28%' }}>{tr('Predicted activity', 'अपेक्षित हालचाल')}</th>
-                {hasHabitat && <th className="right">{tr('Habitat', 'अधिवास')}</th>}
+                <th style={{ width: '26%' }}>{tr('Fishing probability', 'मासेमारी संभाव्यता')}</th>
+                <th className="right">{tr('Relative activity', 'सापेक्ष हालचाल')}</th>
+                {hasHabitat && <th className="right" title={tr('Environmental suitability indicator (Stage 1, not fishing probability)', 'पर्यावरणीय अनुकूलता (संभाव्यता नाही)')}>{tr('Habitat index', 'अधिवास निर्देशांक')}</th>}
                 <th>{tr('Class', 'वर्ग')}</th>
                 <th className="right">{tr('From nearest centre', 'जवळच्या केंद्रापासून')}</th>
                 <th className="right"><span className="sr-only">{tr('Actions', 'कृती')}</span></th>
@@ -246,10 +257,11 @@ function PredictionsTab() {
                   <td>{districtLabel(r.district, mr)}</td>
                   <td>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <div style={{ flex: 1 }}><Meter value={r.predicted_apparent_fishing_probability} max={1} warnAt={2} label={tr('Predicted activity', 'अपेक्षित हालचाल')} /></div>
-                      <span className="num fw-500" style={{ color: 'var(--text)', width: 40, textAlign: 'right' }}>{fmtPct(r.predicted_apparent_fishing_probability)}</span>
+                      <div style={{ flex: 1 }}><Meter value={r.predicted_apparent_fishing_probability} max={1} warnAt={2} label={tr('Fishing probability', 'मासेमारी संभाव्यता')} /></div>
+                      <span className="num fw-500" style={{ color: 'var(--text)', width: 46, textAlign: 'right' }}>{fmtPct(r.predicted_apparent_fishing_probability, 1)}</span>
                     </div>
                   </td>
+                  <td className="right num">{formatRelativeLift(r.lift, mr)}</td>
                   {hasHabitat && (
                     <td className="right num">
                       {r.habitat_suitability_score != null ? fmtPct(r.habitat_suitability_score) : '—'}

@@ -2,6 +2,8 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { handleCommunityRequest } = require('./community_store');
+const ALLOWED_ORIGINS = new Set(['http://localhost:5173', 'https://localhost:5173', 'http://localhost:3000', 'https://192.168.0.111:5173']);
 
 function sortKeysDeep(val) {
   if (Array.isArray(val)) return val.map(sortKeysDeep);
@@ -52,10 +54,31 @@ try {
 // Overlay validated Phase 4 SpatioOcean predictions snapshot if generated
 try {
   const phase4Path = path.join(__dirname, '..', '..', 'data', 'snapshots', 'phase4_predictions_latest.json');
+  const metaPath = path.join(__dirname, '..', '..', 'backend', 'app', 'ml', 'artifacts', 'phase4_metadata.json');
+  let historicalBaseline = 0.0459;
+  if (fs.existsSync(metaPath)) {
+    const metaJson = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+    const prev = metaJson?.validation_metrics?.prevalence;
+    if (typeof prev === 'number' && Number.isFinite(prev) && prev > 0) {
+      historicalBaseline = Number(prev.toFixed(4));
+    }
+  }
   if (fs.existsSync(phase4Path)) {
     const p4 = JSON.parse(fs.readFileSync(phase4Path, 'utf8'));
     if (Array.isArray(p4.predictions) && p4.predictions.length > 0) {
-      baseMapData.predictions = p4.predictions;
+      baseMapData.predictions = p4.predictions.map(p => {
+        const baseline = typeof p.historical_baseline_probability === 'number' && p.historical_baseline_probability > 0
+          ? p.historical_baseline_probability
+          : historicalBaseline;
+        const lift = typeof p.relative_activity_lift === 'number'
+          ? p.relative_activity_lift
+          : Number((p.predicted_apparent_fishing_probability / baseline).toFixed(2));
+        return {
+          ...p,
+          historical_baseline_probability: baseline,
+          relative_activity_lift: lift,
+        };
+      });
       const gfwProv = p4.provenance?.sources?.global_fishing_watch;
       const pMode = p4.predictions[0]?.prediction_mode || p4.provenance?.prediction_mode || 'daily_operational';
       const sAnchor = p4.predictions[0]?.seasonal_anchor_date ?? gfwProv?.seasonal_anchor_date ?? null;
@@ -64,6 +87,7 @@ try {
         model_version: p4.model_version || 'Phase4_SpatioOcean_v1',
         calibration_method: p4.predictions[0]?.calibration_method || p4.calibration_method || 'platt',
         decision_threshold: p4.predictions[0]?.decision_threshold ?? p4.decision_threshold ?? 0.18,
+        historical_baseline_probability: historicalBaseline,
         prediction_mode: pMode,
         seasonal_anchor_date: sAnchor,
         prediction_timestamp: p4.prediction_timestamp || baseMapData.metadata?.prediction_timestamp,
@@ -369,9 +393,18 @@ async function fetchLiveForecast() {
 // HTTP Server
 // ---------------------------------------------------------------------------
 const server = http.createServer(async (req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  const reqOrigin = req.headers.origin;
+  if (reqOrigin && ALLOWED_ORIGINS.has(reqOrigin)) {
+    res.setHeader('Access-Control-Allow-Origin', reqOrigin);
+    res.setHeader('Vary', 'Origin');
+  } else {
+    res.setHeader('Access-Control-Allow-Origin', 'https://localhost:5173');
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
@@ -381,6 +414,10 @@ const server = http.createServer(async (req, res) => {
 
   const url = new URL(req.url, `http://localhost:${PORT}`);
   console.log(`[${req.method}] ${url.pathname}${url.search}`);
+
+  if (await handleCommunityRequest(req, res, url, baseMapData)) {
+    return;
+  }
 
   // Static offline oceanographic/bathymetric assets
   if (url.pathname.startsWith('/api/v1/offline-assets/')) {
@@ -481,6 +518,110 @@ const server = http.createServer(async (req, res) => {
 
     res.writeHead(200);
     res.end(JSON.stringify(data));
+    return;
+  }
+
+  if (url.pathname === '/api/v1/marine_bundle') {
+    const livePfz = await fetchLiveIncoisPfz();
+    const liveForecast = await fetchLiveForecast();
+    const thr = Number(baseMapData.metadata?.decision_threshold ?? 0.12);
+    const preds = Array.isArray(baseMapData.predictions) ? baseMapData.predictions.slice() : [];
+    preds.sort((a, b) => (b.predicted_apparent_fishing_probability || 0) - (a.predicted_apparent_fishing_probability || 0));
+
+    const cells = [];
+    for (const p of preds) {
+      const lat = Number(p.latitude);
+      const lon = Number(p.longitude);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < 14.5 || lat > 21.5 || lon < 70.0 || lon > 75.5) continue;
+      const prob = Math.max(0, Math.min(1, Number(p.predicted_apparent_fishing_probability || 0)));
+      const hab = Math.max(0, Math.min(1, Number(p.habitat_suitability_score || 0)));
+      const distKm = Math.max(0, Number(p.distance_to_coast_km || 0));
+      const tier = prob >= thr ? 3 : (prob >= Math.max(0.06, thr * 0.55) ? 2 : (prob >= 0.03 ? 1 : 0));
+      cells.push({
+        lat: Number(lat.toFixed(4)),
+        lon: Number(lon.toFixed(4)),
+        prob_tenths: Math.round(prob * 1000),
+        hab_pct: Math.round(hab * 100),
+        tier,
+        dist_km_x10: Math.round(distKm * 10),
+        consistency_years: Math.max(0, Math.min(5, Number(p.historical_active_years || 0))),
+      });
+      if (cells.length >= 97) break;
+    }
+
+    const pfzSrc = (livePfz && Array.isArray(livePfz.locations))
+      ? livePfz.locations
+      : (Array.isArray(baseMapData.pfz_advisory?.locations) ? baseMapData.pfz_advisory.locations : []);
+    const pfz = pfzSrc.slice(0, 32).filter(p => Number.isFinite(Number(p.lat ?? p.latitude)) && Number.isFinite(Number(p.lon ?? p.longitude))).map(p => ({
+      name: String(p.location_name || p.name || 'PFZ').slice(0, 25),
+      lat: Number(Number(p.lat ?? p.latitude).toFixed(4)),
+      lon: Number(Number(p.lon ?? p.longitude).toFixed(4)),
+    }));
+
+    const distTargets = ['Palghar', 'Mumbai', 'Raigad', 'Ratnagiri', 'Sindhudurg'];
+    const fcList = Array.isArray(liveForecast?.districts) ? liveForecast.districts : [];
+    const waveVals = [];
+    const windVals = [];
+    const perVals = [];
+    const districtsOut = distTargets.map(name => {
+      const d = fcList.find(x => x.district === name);
+      const h = d?.hourly || {};
+      const wHt = Array.isArray(h.wave_height) && h.wave_height[0] != null ? Number(h.wave_height[0]) : null;
+      const wPer = Array.isArray(h.wave_period) && h.wave_period[0] != null ? Number(h.wave_period[0]) : null;
+      const wnd = Array.isArray(h.wind_speed_10m) && h.wind_speed_10m[0] != null ? Number(h.wind_speed_10m[0]) : null;
+      if (wHt != null) waveVals.push(wHt);
+      if (wPer != null) perVals.push(wPer);
+      if (wnd != null) windVals.push(wnd);
+      return { name, wave_m: wHt != null ? Number(wHt.toFixed(2)) : null, wind_kmh: wnd != null ? Number(wnd.toFixed(1)) : null, valid: (wHt != null || wnd != null) };
+    });
+
+    const hasWave = waveVals.length > 0;
+    const hasWind = windVals.length > 0;
+    const nowIso = new Date().toISOString();
+    res.writeHead(200);
+    res.end(JSON.stringify({
+      schema_version: '2.0',
+      generated_at: nowIso,
+      valid_until: liveForecast?.valid_until || 'UNAVAILABLE',
+      region: 'Maharashtra Coast',
+      source: 'MatsyaAI Dev Server',
+      conditions: {
+        has_live_wave: hasWave,
+        has_live_wind: hasWind,
+        has_live_sst: false,
+        has_live_current: false,
+        is_stale: !(hasWave || hasWind),
+        wave_height_m: hasWave ? Number(Math.max(...waveVals).toFixed(2)) : 0.0,
+        wave_period_s: perVals.length ? Number((perVals.reduce((a, b) => a + b, 0) / perVals.length).toFixed(1)) : 0.0,
+        wind_knots: hasWind ? Number((Math.max(...windVals) / 1.852).toFixed(1)) : 0.0,
+        wind_dir_cardinal: '--',
+        sst_c: 0.0,
+        thermal_front: false,
+        current_knots: 0.0,
+        current_dir_deg: 0.0,
+        current_dir_cardinal: '--',
+        tide_state: 'UNAVAILABLE',
+        optimal_window: 'UNAVAILABLE',
+        forecast_time: String(liveForecast?.retrieved_at || 'UNAVAILABLE').slice(0, 19),
+        valid_until: String(liveForecast?.valid_until || 'UNAVAILABLE').slice(0, 19),
+        sunrise_ist: 'UNAVAILABLE',
+        sunset_ist: 'UNAVAILABLE',
+        safety_status: 'NO_WARN_DATA',
+        advisory_source: 'DEV_SERVER',
+        districts: districtsOut,
+      },
+      cells,
+      pfz,
+      spots: cells.slice(0, 6).map((c, i) => ({
+        id: `C${String(i + 1).padStart(2, '0')}`,
+        name: `Cell #${i + 1}`,
+        species: 'ACTIVITY',
+        lat: c.lat,
+        lon: c.lon,
+        confidence_pct: Math.min(100, Math.round(c.prob_tenths / 10)),
+        depth_m: 0.0,
+      })),
+    }));
     return;
   }
 
@@ -719,12 +860,14 @@ const server = http.createServer(async (req, res) => {
       model_version: baseMapData.metadata?.model_version || 'Phase4_SpatioOcean_v1',
       calibration_method: baseMapData.metadata?.calibration_method || 'platt',
       decision_threshold: baseMapData.metadata?.decision_threshold ?? 0.18,
+      historical_baseline_probability: baseMapData.metadata?.historical_baseline_probability ?? 0.0459,
       prediction_timestamp: nowIso,
       valid_until: expIso,
       cells: (baseMapData.predictions || []).map(p => ({
         lat: p.latitude,
         lon: p.longitude,
         p: p.predicted_apparent_fishing_probability,
+        lift: p.relative_activity_lift ?? null,
         high: p.predicted_apparent_fishing_binary,
         habitat_score: p.habitat_suitability_score ?? null,
       }))

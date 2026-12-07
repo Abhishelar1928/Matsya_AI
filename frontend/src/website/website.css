@@ -1,0 +1,536 @@
+/* =============================================================================
+   MatsyaAI — Light Marine Engineering Website Stylesheet (.matsya-site)
+   Palette: White #FFFFFF · Soft Light Blue #F0F7FC · Primary Blue #1976B9
+            Ocean Cyan #49B8D5 · Dark Navy #17324D · Muted Text #64748B
+   ============================================================================= */
+
+.matsya-site {
+  --m-white: #FFFFFF;
+  --m-blue-soft: #F0F7FC;
+  --m-primary: #1976B9;
+  --m-primary-hover: #145F96;
+  --m-cyan: #49B8D5;
+  --m-navy: #17324D;
+  --m-muted: #64748B;
+  --m-border: #DCE8F2;
+  --m-font-display: 'Manrope', 'Inter', system-ui, -apple-system, sans-serif;
+  --m-font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --m-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  position: relative;
+  color: var(--m-navy);
+  background: transparent;
+  font-family: var(--m-font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+.matsya-site *,
+.matsya-site *::before,
+.matsya-site *::after {
+  box-sizing: border-box;
+}
+
+.matsya-container {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.matsya-bg-white {
+  background: rgba(255, 255, 255, 0.80);
+}
+
+.matsya-bg-blue {
+  background: rgba(240, 247, 252, 0.62);
+  border-top: 1px solid #E2EEF7;
+  border-bottom: 1px solid #E2EEF7;
+}
+
+.matsya-pad {
+  padding: clamp(64px, 7.5vw, 96px) 0;
+}
+
+.matsya-eyebrow {
+  font-family: var(--m-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--m-primary);
+  margin-bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.matsya-eyebrow::before {
+  content: '';
+  width: 20px;
+  height: 2px;
+  background: var(--m-cyan);
+  display: inline-block;
+}
+
+.matsya-h1 {
+  font-family: var(--m-font-display);
+  font-size: clamp(2.15rem, 4.2vw, 3.35rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--m-navy);
+  margin: 0;
+}
+
+.matsya-h2 {
+  font-family: var(--m-font-display);
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--m-navy);
+  margin: 0;
+}
+
+.matsya-h3 {
+  font-family: var(--m-font-display);
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--m-navy);
+  margin: 0;
+}
+
+.matsya-lead {
+  font-size: clamp(1rem, 1.25vw, 1.12rem);
+  line-height: 1.7;
+  color: var(--m-muted);
+  max-width: 640px;
+}
+
+/* --- Buttons --------------------------------------------------------------- */
+.matsya-btn-primary,
+.matsya-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 320ms ease, color 320ms ease, border-color 320ms ease, transform 320ms ease, box-shadow 320ms ease;
+}
+
+.matsya-btn-primary {
+  background: var(--m-primary);
+  color: #FFFFFF;
+}
+
+.matsya-btn-primary:hover {
+  background: var(--m-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(25, 118, 185, 0.22);
+  text-decoration: none;
+}
+
+.matsya-btn-secondary {
+  background: #FFFFFF;
+  color: var(--m-navy);
+  border-color: var(--m-border);
+}
+
+.matsya-btn-secondary:hover {
+  border-color: var(--m-primary);
+  color: var(--m-primary);
+  background: var(--m-blue-soft);
+  text-decoration: none;
+}
+
+/* --- Sticky White Navbar --------------------------------------------------- */
+.matsya-nav {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid var(--m-border);
+  transition: box-shadow 320ms ease, background-color 320ms ease;
+}
+
+.matsya-nav.scrolled {
+  background: #FFFFFF;
+  box-shadow: 0 4px 18px rgba(23, 50, 77, 0.06);
+}
+
+.matsya-nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.matsya-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.matsya-nav-link {
+  position: relative;
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--m-navy);
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 300ms ease;
+}
+
+.matsya-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--m-primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 300ms ease;
+}
+
+.matsya-nav-link:hover {
+  color: var(--m-primary);
+  text-decoration: none;
+}
+
+.matsya-nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+.matsya-nav-mobile-btn {
+  display: none;
+  background: #FFFFFF;
+  border: 1px solid var(--m-border);
+  color: var(--m-navy);
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.matsya-mobile-drawer {
+  position: fixed;
+  inset: 70px 0 0 0;
+  z-index: 890;
+  background: #FFFFFF;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-top: 1px solid var(--m-border);
+}
+
+/* --- Hero Section ---------------------------------------------------------- */
+.matsya-hero {
+  position: relative;
+  padding: clamp(54px, 6.5vw, 88px) 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(240, 247, 252, 0.26) 100%);
+  border-bottom: 1px solid #E2EEF7;
+  overflow: hidden;
+}
+
+.matsya-hero-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 44px;
+  align-items: center;
+}
+
+.matsya-hero-anim {
+  animation: matsyaHeroUp 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.matsya-hero-media {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--m-border);
+  box-shadow: 0 14px 34px rgba(23, 50, 77, 0.08);
+  background: #E4F0F8;
+}
+
+.matsya-hero-img {
+  width: 100%;
+  height: 390px;
+  object-fit: cover;
+  display: block;
+  animation: matsyaSlowZoom 18s ease-in-out infinite alternate;
+}
+
+@keyframes matsyaHeroUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes matsyaSlowZoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.05); }
+}
+
+/* --- Feature Cards & Image Hover ------------------------------------------- */
+.matsya-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  align-items: center;
+}
+
+.matsya-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.matsya-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.matsya-card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--m-border);
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 2px 10px rgba(23, 50, 77, 0.035);
+  transition: border-color 350ms ease, box-shadow 350ms ease;
+}
+
+.matsya-card:hover {
+  border-color: #B4D4EC;
+  box-shadow: 0 8px 24px rgba(23, 50, 77, 0.06);
+}
+
+.matsya-feature-media {
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--m-border);
+  background: var(--m-blue-soft);
+  margin-bottom: 18px;
+}
+
+.matsya-feature-media img,
+.matsya-feature-media svg {
+  width: 100%;
+  display: block;
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.matsya-card:hover .matsya-feature-media img,
+.matsya-card:hover .matsya-feature-media svg {
+  transform: scale(1.03);
+}
+
+.matsya-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--m-blue-soft);
+  border: 1px solid #CFE3F4;
+  color: var(--m-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* --- Horizontal How-It-Works Flow ------------------------------------------ */
+.matsya-flow-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  position: relative;
+}
+
+.matsya-flow-step {
+  position: relative;
+  background: #FFFFFF;
+  border: 1px solid var(--m-border);
+  border-radius: 8px;
+  padding: 22px;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 550ms ease, transform 550ms ease;
+}
+
+.matsya-reveal.is-visible .matsya-flow-step {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.matsya-reveal.is-visible .matsya-flow-step:nth-child(2) { transition-delay: 110ms; }
+.matsya-reveal.is-visible .matsya-flow-step:nth-child(3) { transition-delay: 220ms; }
+.matsya-reveal.is-visible .matsya-flow-step:nth-child(4) { transition-delay: 330ms; }
+
+/* --- Reveal on Scroll ------------------------------------------------------ */
+.matsya-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 550ms ease, transform 550ms ease;
+}
+
+.matsya-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* --- Modal ----------------------------------------------------------------- */
+.matsya-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(23, 50, 77, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.matsya-modal {
+  background: #FFFFFF;
+  color: var(--m-navy);
+  border: 1px solid var(--m-border);
+  border-radius: 8px;
+  max-width: 520px;
+  width: 100%;
+  padding: 28px;
+  box-shadow: 0 20px 44px rgba(23, 50, 77, 0.16);
+}
+
+.matsya-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--m-border);
+  background: #FFFFFF;
+  color: var(--m-navy);
+  font-size: 14px;
+}
+
+/* --- Footer ---------------------------------------------------------------- */
+.matsya-footer {
+  background: rgba(255, 255, 255, 0.88);
+  border-top: 1px solid var(--m-border);
+  padding: 56px 0 32px;
+  color: var(--m-muted);
+  font-size: 14px;
+}
+
+.matsya-footer-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 32px;
+  padding-bottom: 36px;
+  border-bottom: 1px solid var(--m-border);
+}
+
+.matsya-footer h4 {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--m-navy);
+  margin: 0 0 14px;
+}
+
+.matsya-footer ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.matsya-footer a,
+.matsya-footer button {
+  color: var(--m-muted);
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 14px;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+  transition: color 250ms ease;
+}
+
+.matsya-footer a:hover,
+.matsya-footer button:hover {
+  color: var(--m-primary);
+}
+
+@media (max-width: 960px) {
+  .matsya-nav-links,
+  .matsya-nav-cta-desktop {
+    display: none;
+  }
+  .matsya-nav-mobile-btn {
+    display: inline-flex;
+    align-items: center;
+  }
+  .matsya-hero-grid,
+  .matsya-grid-2,
+  .matsya-flow-grid,
+  .matsya-footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .matsya-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .matsya-grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .matsya-grid-4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .matsya-hero-img {
+    height: 270px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .matsya-site {
+    scroll-behavior: auto;
+  }
+  .matsya-hero-anim,
+  .matsya-hero-img {
+    animation: none;
+  }
+  .matsya-reveal,
+  .matsya-flow-step {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .matsya-card:hover .matsya-feature-media img,
+  .matsya-card:hover .matsya-feature-media svg {
+    transform: none;
+  }
+}

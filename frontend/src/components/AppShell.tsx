@@ -1,33 +1,40 @@
 /**
- * Application shell: sidebar navigation (drawer on tablet/mobile), top bar with
- * data status + language toggle, and a bottom tab bar on phones.
+ * Unified Application Shell: collapsible white sidebar (MONITOR / CONDITIONS / AT SEA),
+ * mobile drawer, and top header with page title, district selector, sync status, and settings.
  */
 
 import { useEffect, useState, type ReactNode } from 'react';
 import {
-  CloudSun, Compass, Fish, Languages, LayoutDashboard, Map as MapIcon, MapPinned, Menu, RefreshCw, ShieldCheck, WifiOff,
+  ChevronDown, ChevronRight, CloudSun, Compass, Fish, LayoutDashboard,
+  Map as MapIcon, MapPinned, Menu, RefreshCw, Settings, ShieldCheck, Users, WifiOff,
   type LucideIcon,
 } from 'lucide-react';
 import { href, type RouteId } from '../lib/router';
 import { useLang } from '../lib/lang';
 import { useData } from '../lib/data';
+import { DISTRICTS, districtLabel } from '../lib/districts';
+import { usePreferences, type DistrictFilter } from '../lib/preferences';
 import { fmtTime } from '../lib/format';
 import { useOnline } from '../expedition/components/ExpeditionMode';
+import { MatsyaLogo } from '../website/components/MatsyaLogo';
 import { Badge, Button } from './ui';
 
-interface NavItem { id: RouteId; icon: LucideIcon; label: [string, string]; mobile?: string }
+interface NavItem { id: RouteId; icon: LucideIcon; label: [string, string] }
 
-const NAV: { section: [string, string]; items: NavItem[] }[] = [
+const NAV_GROUPS: { key: 'monitor' | 'conditions' | 'atsea'; section: [string, string]; items: NavItem[] }[] = [
   {
-    section: ['Monitor', 'निरीक्षण'],
+    key: 'monitor',
+    section: ['MONITOR', 'निरीक्षण'],
     items: [
       { id: 'overview', icon: LayoutDashboard, label: ['Overview', 'आढावा'] },
-      { id: 'map', icon: MapIcon, label: ['Marine map', 'सागरी नकाशा'] },
-      { id: 'zones', icon: Fish, label: ['Fishing zones', 'मासेमारी क्षेत्रे'] },
+      { id: 'map', icon: MapIcon, label: ['Marine Map', 'सागरी नकाशा'] },
+      { id: 'zones', icon: Fish, label: ['Fishing Zones', 'मासेमारी क्षेत्रे'] },
+      { id: 'community', icon: Users, label: ['Community', 'समुदाय'] },
     ],
   },
   {
-    section: ['Conditions', 'परिस्थिती'],
+    key: 'conditions',
+    section: ['CONDITIONS', 'परिस्थिती'],
     items: [
       { id: 'safety', icon: ShieldCheck, label: ['Safety', 'सुरक्षा'] },
       { id: 'weather', icon: CloudSun, label: ['Weather', 'हवामान'] },
@@ -35,7 +42,8 @@ const NAV: { section: [string, string]; items: NavItem[] }[] = [
     ],
   },
   {
-    section: ['At sea', 'समुद्रात'],
+    key: 'atsea',
+    section: ['AT SEA', 'समुद्रात'],
     items: [{ id: 'navigation', icon: Compass, label: ['Navigation', 'मार्गदर्शन'] }],
   },
 ];
@@ -44,73 +52,186 @@ const MOBILE: { id: RouteId; label: [string, string] }[] = [
   { id: 'overview', label: ['Overview', 'आढावा'] },
   { id: 'map', label: ['Map', 'नकाशा'] },
   { id: 'zones', label: ['Zones', 'क्षेत्रे'] },
-  { id: 'safety', label: ['Safety', 'सुरक्षा'] },
+  { id: 'community', label: ['Community', 'समुदाय'] },
   { id: 'navigation', label: ['Navigate', 'मार्ग'] },
 ];
-const ALL = NAV.flatMap((s) => s.items);
+
+const ALL = NAV_GROUPS.flatMap((g) => g.items);
 
 export function AppShell({ route, children }: { route: RouteId; children: ReactNode }) {
   const { mr, toggle, tr } = useLang();
   const { summary, loading, refresh, lastUpdated } = useData();
+  const { district, setDistrict, units, setUnits } = usePreferences();
   const online = useOnline();
+
   const [drawer, setDrawer] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
+    monitor: true,
+    conditions: true,
+    atsea: true,
+  });
 
-  useEffect(() => { setDrawer(false); }, [route]);
+  useEffect(() => {
+    setDrawer(false);
+    setSettingsOpen(false);
+  }, [route]);
 
-  const current = ALL.find((i) => i.id === route);
+  const current = ALL.find((i) => i.id === route) ?? ALL[0];
   const dataStatus = summary?.metadata.data_freshness_status;
+
+  const toggleGroup = (key: string) => {
+    setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   return (
     <div className={`shell${drawer ? ' drawer-open' : ''}`}>
       <aside className="sidebar" aria-label={tr('Main navigation', 'मुख्य मेनू')}>
-        <div className="brand">
-          <div className="brand-mark"><Fish size={18} strokeWidth={2.2} aria-hidden /></div>
-          <div>
-            <div className="brand-name">MatsyaAI</div>
-            <div className="brand-region">{tr('Maharashtra Coast', 'महाराष्ट्र किनारा')}</div>
-          </div>
-        </div>
-        <nav>
-          {NAV.map((group) => (
-            <div key={group.section[0]}>
-              <div className="nav-section">{group.section[mr ? 1 : 0]}</div>
-              {group.items.map((item) => (
-                <a key={item.id} className="nav-link" href={href(item.id)} aria-current={route === item.id ? 'page' : undefined}>
-                  <item.icon aria-hidden />
-                  {item.label[mr ? 1 : 0]}
-                </a>
-              ))}
-            </div>
-          ))}
+        <a
+          className="brand"
+          href={href('home')}
+          style={{ textDecoration: 'none', color: 'inherit', paddingBottom: 14, borderBottom: '1px solid var(--border)' }}
+        >
+          <MatsyaLogo size={32} />
+        </a>
+
+        <nav style={{ marginTop: 6 }}>
+          {NAV_GROUPS.map((group) => {
+            const expanded = openGroups[group.key] !== false;
+            return (
+              <div key={group.key}>
+                <button
+                  type="button"
+                  className="nav-group-toggle"
+                  onClick={() => toggleGroup(group.key)}
+                  aria-expanded={expanded}
+                >
+                  <span>{group.section[mr ? 1 : 0]}</span>
+                  {expanded ? <ChevronDown size={14} aria-hidden /> : <ChevronRight size={14} aria-hidden />}
+                </button>
+                {expanded &&
+                  group.items.map((item) => (
+                    <a
+                      key={item.id}
+                      className="nav-link"
+                      href={href(item.id)}
+                      aria-current={route === item.id ? 'page' : undefined}
+                    >
+                      <item.icon aria-hidden />
+                      {item.label[mr ? 1 : 0]}
+                    </a>
+                  ))}
+              </div>
+            );
+          })}
         </nav>
+
         <div className="sidebar-footer">
-          <span>{tr('Data: INCOIS · IMD · Open-Meteo · GFW', 'डेटा: INCOIS · IMD · Open-Meteo · GFW')}</span>
-          <span>{tr('Decision support only. Follow official advisories.', 'केवळ निर्णय सहाय्य. अधिकृत सल्ल्यांचे पालन करा.')}</span>
+          <span>{tr('Maharashtra Coast · India', 'महाराष्ट्र किनारा · भारत')}</span>
+          <span>{tr('INCOIS · IMD · NOAA · Open-Meteo', 'INCOIS · IMD · NOAA · Open-Meteo')}</span>
         </div>
       </aside>
+
       <div className="backdrop" onClick={() => setDrawer(false)} aria-hidden />
 
       <div className="main">
         <header className="topbar">
-          <Button variant="ghost" icon={Menu} className="menu-btn" onClick={() => setDrawer(true)} aria-label={tr('Open menu', 'मेनू उघडा')} />
+          <Button
+            variant="ghost"
+            icon={Menu}
+            className="menu-btn"
+            onClick={() => setDrawer(true)}
+            aria-label={tr('Open menu', 'मेनू उघडा')}
+          />
+
           <div className="brand-compact">
-            <div className="brand-mark" style={{ width: 28, height: 28 }}><Fish size={16} aria-hidden /></div>
-            <span className="brand-name">MatsyaAI</span>
+            <MatsyaLogo size={26} />
           </div>
+
           <div className="topbar-title">
-            {tr('Maharashtra Coast', 'महाराष्ट्र किनारा')} <span aria-hidden>/</span> <strong>{current?.label[mr ? 1 : 0]}</strong>
+            <strong>{current.label[mr ? 1 : 0]}</strong>
           </div>
+
           <div className="topbar-spacer" />
-          {!online && <Badge tone="neutral" icon={WifiOff}>{tr('Offline', 'ऑफलाइन')}</Badge>}
-          {online && dataStatus && (
-            <span className="hide-sm text-xs text-muted" title={tr('Last refreshed', 'शेवटचे अद्ययावत')}>
-              {tr('Updated', 'अद्ययावत')} {fmtTime(lastUpdated)}
-            </span>
+
+          <label htmlFor="header-district-select" className="sr-only">
+            {tr('Select coastal district', 'जिल्हा निवडा')}
+          </label>
+          <select
+            id="header-district-select"
+            className="topbar-district"
+            value={district}
+            onChange={(e) => setDistrict(e.target.value as DistrictFilter)}
+          >
+            <option value="all">{tr('All Maharashtra', 'संपूर्ण महाराष्ट्र')}</option>
+            {DISTRICTS.map((d) => (
+              <option key={d} value={d}>{districtLabel(d, mr)}</option>
+            ))}
+          </select>
+
+          {!online ? (
+            <Badge tone="neutral" icon={WifiOff}>{tr('Offline', 'ऑफलाइन')}</Badge>
+          ) : (
+            <Badge tone={dataStatus === 'LIVE' ? 'success' : 'info'}>
+              {lastUpdated ? `${tr('Synced', 'सिंक')} ${fmtTime(lastUpdated)}` : tr('Syncing…', 'सिंक होत आहे…')}
+            </Badge>
           )}
-          <Button variant="ghost" icon={RefreshCw} onClick={refresh} disabled={loading} aria-label={tr('Refresh data', 'डेटा रीफ्रेश करा')} className="hide-sm" />
-          <Button variant="secondary" size="sm" icon={Languages} onClick={toggle} aria-label={tr('Switch to Marathi', 'Switch to English')}>
-            {mr ? 'English' : 'मराठी'}
-          </Button>
+
+          <Button
+            variant="ghost"
+            icon={RefreshCw}
+            onClick={refresh}
+            disabled={loading}
+            aria-label={tr('Refresh data', 'डेटा रीफ्रेश करा')}
+            className="hide-sm"
+          />
+
+          <div className="settings-wrap">
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={Settings}
+              onClick={() => setSettingsOpen((o) => !o)}
+              aria-expanded={settingsOpen}
+              aria-label={tr('User settings', 'सेटिंग्ज')}
+            >
+              <span className="hide-sm">{tr('Settings', 'सेटिंग्ज')}</span>
+            </Button>
+
+            {settingsOpen && (
+              <div className="settings-popover" role="dialog" aria-label={tr('User settings', 'सेटिंग्ज')}>
+                <div>
+                  <div className="text-xs text-muted" style={{ marginBottom: 6 }}>
+                    {tr('Language', 'भाषा')}
+                  </div>
+                  <Button variant="secondary" size="sm" block onClick={toggle}>
+                    {mr ? 'Switch to English' : 'मराठी मध्ये पहा'}
+                  </Button>
+                </div>
+                <div>
+                  <div className="text-xs text-muted" style={{ marginBottom: 6 }}>
+                    {tr('Distance & Speed Units', 'अंतर आणि वेग एकके')}
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+                    <Button
+                      variant={units === 'metric' ? 'primary' : 'secondary'}
+                      size="sm"
+                      onClick={() => setUnits('metric')}
+                    >
+                      km · km/h
+                    </Button>
+                    <Button
+                      variant={units === 'nautical' ? 'primary' : 'secondary'}
+                      size="sm"
+                      onClick={() => setUnits('nautical')}
+                    >
+                      nm · kt
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
         </header>
 
         <main className="content" id="main">{children}</main>

@@ -61,6 +61,38 @@ class Settings(BaseSettings):
     # --- Logging ---
     LOG_LEVEL: str = "INFO"
 
+    # --- Community Intelligence Network ---
+    COMMUNITY_AUTH_SECRET: str = "matsya-dev-community-secret-change-in-prod"
+    COMMUNITY_TOKEN_TTL_HOURS: int = 168
+    COMMUNITY_ADMIN_BOOTSTRAP_KEY: str = "matsya-admin-bootstrap-2026"
+    COMMUNITY_ALLOW_ADMIN_BOOTSTRAP: bool = False
+    COMMUNITY_MEDIA_DIR: str = "data/community_media"
+    COMMUNITY_MIN_AGGREGATE_REPORTS: int = 5
+    COMMUNITY_MIN_AGGREGATE_CONTRIBUTORS: int = 3
+    COMMUNITY_PUBLIC_DELAY_HOURS: int = 72
+    COMMUNITY_TRUSTED_PROXY: bool = False
+    COMMUNITY_RATE_LIMIT_PER_MIN: int = 60
+    COMMUNITY_AUTH_RATE_LIMIT_PER_MIN: int = 15
+
+    def validate_production_security(self) -> None:
+        """Fail closed at startup if non-development environment uses unsafe defaults."""
+        if self.ENVIRONMENT.lower() == "development":
+            return
+        if (
+            self.COMMUNITY_AUTH_SECRET == "matsya-dev-community-secret-change-in-prod"
+            or len(self.COMMUNITY_AUTH_SECRET) < 32
+        ):
+            raise RuntimeError(
+                "COMMUNITY_AUTH_SECRET must be set to a random >=32-character secret outside development."
+            )
+        if (
+            self.COMMUNITY_ALLOW_ADMIN_BOOTSTRAP
+            and self.COMMUNITY_ADMIN_BOOTSTRAP_KEY == "matsya-admin-bootstrap-2026"
+        ):
+            raise RuntimeError(
+                "COMMUNITY_ADMIN_BOOTSTRAP_KEY cannot remain default when admin bootstrap is enabled outside development."
+            )
+
 
 # Singleton settings instance
 settings = Settings()

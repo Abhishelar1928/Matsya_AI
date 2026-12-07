@@ -4,28 +4,34 @@
    ============================================================================= */
 
 :root {
-  /* Surfaces */
-  --bg: #f6f7f9;
-  --surface: #ffffff;
-  --surface-muted: #f9fafb;
-  --surface-sunken: #f2f4f7;
+  /* Surfaces — Luminous White & Pale Ocean Blue */
+  --bg: #EDF5FC;
+  --surface: #FFFFFF;
+  --surface-muted: #F4F9FE;
+  --surface-sunken: #E4F1FB;
 
   /* Borders */
-  --border: #e4e7ec;
-  --border-strong: #d0d5dd;
+  --border: #D5E5F2;
+  --border-strong: #B8D2E8;
 
   /* Text */
-  --text: #0b1f33;
-  --text-secondary: #475467;
-  --text-muted: #667085;
-  --text-faint: #98a2b3;
+  --text: #0F2B46;
+  --text-secondary: #3E5872;
+  --text-muted: #5C7690;
+  --text-faint: #8AA2BA;
 
-  /* Brand — ocean blue */
-  --primary: #0b6bcb;
-  --primary-hover: #0a5cb0;
-  --primary-active: #094e96;
-  --primary-subtle: #eef5fc;
-  --primary-border: #b9d6f2;
+  /* Brand — ocean blue & cyan */
+  --primary: #1976B9;
+  --primary-hover: #145F96;
+  --primary-active: #0F4E7C;
+  --primary-subtle: #EDF6FD;
+  --primary-border: #B3D4EE;
+  --accent-cyan: #3CB4D8;
+
+  /* NASA Aerospace Typography */
+  --font-nasa: 'Orbitron', 'Exo 2', system-ui, sans-serif;
+  --font-body: 'Exo 2', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Share Tech Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* Status (reserved; always paired with icon + label) */
   --success: #067647;
@@ -37,33 +43,33 @@
   --danger: #b42318;
   --danger-bg: #fef3f2;
   --danger-border: #fecdca;
-  --neutral: #475467;
-  --neutral-bg: #f2f4f7;
-  --neutral-border: #d0d5dd;
+  --neutral: #3E5872;
+  --neutral-bg: #F4F9FE;
+  --neutral-border: #D5E5F2;
 
-  /* Data-viz series (validated categorical order) */
-  --series-1: #2a78d6;
-  --series-2: #eb6834;
-  --series-3: #1baf7a;
+  /* Data-viz series */
+  --series-1: #1976B9;
+  --series-2: #3CB4D8;
+  --series-3: #0f8a66;
 
   /* Map entities */
   --pfz: #0f8a66;
-  --landing: #0b1f33;
+  --landing: #0F2B46;
 
-  /* Radius, shadow, spacing */
-  --radius-sm: 6px;
-  --radius: 8px;
-  --radius-lg: 12px;
-  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
-  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
-  --shadow-md: 0 4px 12px -2px rgba(16, 24, 40, 0.08), 0 2px 4px -2px rgba(16, 24, 40, 0.04);
-  --focus-ring: 0 0 0 3px rgba(11, 107, 203, 0.22);
+  /* Restrained radii & shadows */
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 8px;
+  --shadow-xs: 0 2px 6px rgba(25, 118, 185, 0.05);
+  --shadow-sm: 0 4px 12px rgba(25, 118, 185, 0.07);
+  --shadow-md: 0 10px 26px rgba(15, 43, 70, 0.10);
+  --focus-ring: 0 0 0 3px rgba(25, 118, 185, 0.22);
 
   --sidebar-w: 248px;
   --topbar-h: 60px;
   --mobile-nav-h: 64px;
 
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-body);
   font-size: 14px;
   line-height: 1.5;
   color: var(--text);
@@ -98,6 +104,15 @@ body {
 
 h1, h2, h3, h4, p {
   margin: 0;
+}
+
+h1, h2, h3, .page-title, .card-title, .brand-name, .metric-value, .district-stat-value {
+  font-family: var(--font-nasa);
+  letter-spacing: 0.015em;
+}
+
+.num, .kbd-coord {
+  font-family: var(--font-mono);
 }
 
 a {
@@ -154,6 +169,11 @@ button {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-xs);
   min-width: 0;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.card:hover {
+  border-color: var(--border-strong);
 }
 
 .card-header {
@@ -394,17 +414,18 @@ button {
 }
 
 .metric-label svg {
-  width: 16px;
-  height: 16px;
-  color: var(--text-faint);
+  width: 17px;
+  height: 17px;
+  color: var(--primary);
 }
 
 .metric-value {
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-family: var(--font-nasa);
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   color: var(--text);
-  line-height: 1.15;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }

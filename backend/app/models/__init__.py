@@ -27,3 +27,13 @@ from backend.app.models.expedition import (
     CatchRecord,
     FieldObservation,
 )
+from backend.app.models.community import (
+    CommunityUser,
+    FishSpecies,
+    FishingTrip,
+    FishingCatch,
+    TripObservation,
+    TripMedia,
+    ContributionHistory,
+    DataVerificationLog,
+)

@@ -45,6 +45,8 @@ async def fetch_latest_persisted_predictions(db: Session, demo_mode: bool) -> Li
         pipeline = get_inference_pipeline()
         metadata = pipeline._metadata or {}
         decision_thresh = float(pipeline._threshold_info.get("decision_threshold", 0.47)) if pipeline._threshold_info else 0.47
+        val_prev = metadata.get("validation_metrics", {}).get("prevalence")
+        baseline_prob = round(float(val_prev), 4) if val_prev is not None and float(val_prev) > 0 else None
         disclaimer = metadata.get(
             "disclaimer",
             "Predicts apparent fishing activity derived from historical GFW AIS patterns. "
@@ -67,14 +69,23 @@ async def fetch_latest_persisted_predictions(db: Session, demo_mode: bool) -> Li
             )
             is_coastal = 1.0 if dist <= 50.0 else 0.0
             
+            prob_rounded = round(r.prediction_probability, 4)
+            rel_lift = (
+                round(prob_rounded / baseline_prob, 2)
+                if baseline_prob is not None and baseline_prob > 0
+                else None
+            )
+
             results.append({
                 "grid_cell_id": f"cell_{r.latitude:.2f}_{r.longitude:.2f}_0.25",
                 "latitude": r.latitude,
                 "longitude": r.longitude,
                 "distance_to_coast_km": round(dist, 2),
                 "is_coastal": bool(is_coastal),
-                "predicted_apparent_fishing_probability": round(r.prediction_probability, 4),
+                "predicted_apparent_fishing_probability": prob_rounded,
                 "predicted_apparent_fishing_binary": r.prediction_class,
+                "historical_baseline_probability": baseline_prob,
+                "relative_activity_lift": rel_lift,
                 "prediction_label": r.prediction_label,
                 "target_interpretation": "next-calendar-day apparent fishing activity (>1.0 fishing hours)",
                 "decision_threshold": decision_thresh,
