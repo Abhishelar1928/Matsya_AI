@@ -218,7 +218,7 @@ export function Community({ loc: _loc }: { loc: Location }) {
       />
 
       {syncNotice && (
-        <div role="status" style={{ padding: '10px 14px', borderRadius: 8, background: '#edf5fc', border: '1px solid #bfdbfe', fontSize: 13 }}>
+        <div role="status" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--primary-subtle)', border: '1px solid var(--primary-border)', fontSize: 13 }}>
           {syncNotice}
         </div>
       )}

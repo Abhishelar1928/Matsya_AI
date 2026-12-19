@@ -78,18 +78,16 @@ export function HomePage() {
       >
         <h1
           style={{
-            fontFamily: "var(--font-nasa, 'Orbitron', sans-serif)",
             fontSize: 'clamp(2.8rem, 7.8vw, 5.4rem)',
             fontWeight: 800,
-            letterSpacing: '0.08em',
+            letterSpacing: '-0.02em',
             lineHeight: 1.08,
             color: '#FFFFFF',
             textShadow: '0 6px 28px rgba(4, 15, 26, 0.45)',
             margin: 0,
-            textTransform: 'uppercase',
           }}
         >
-          MATSYA<span style={{ color: '#49B8D5' }}>AI</span>
+          MatsyaAI
         </h1>
 
         <div style={{ marginTop: 28 }}>
@@ -101,18 +99,14 @@ export function HomePage() {
               gap: 8,
               padding: '12px 24px',
               borderRadius: 6,
-              border: '1px solid rgba(179, 212, 238, 0.55)',
-              background: 'rgba(15, 43, 70, 0.44)',
-              color: '#F4F9FE',
-              fontFamily: "var(--font-nasa, 'Orbitron', sans-serif)",
-              fontSize: 12,
-              letterSpacing: '0.1em',
-              fontWeight: 700,
-              textTransform: 'uppercase',
+              background: '#FFFFFF',
+              color: '#0B2A4A',
+              fontSize: 16,
+              fontWeight: 600,
               textDecoration: 'none',
             }}
           >
-            Enter Platform <ArrowRight size={15} aria-hidden />
+            Enter platform <ArrowRight size={15} aria-hidden />
           </a>
         </div>
       </main>

@@ -10,10 +10,14 @@
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/images/hero-arabian-sea.webp" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#1976B9" />
+    <meta name="theme-color" content="#0B2A4A" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700&family=Orbitron:wght@500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      // Apply the saved theme before first paint (see src/lib/preferences.tsx).
+      try { if (localStorage.getItem('matsya.theme') === 'dark') document.documentElement.dataset.theme = 'dark' } catch { /* storage blocked */ }
+    </script>
     <title>MatsyaAI — Marine Intelligence | Maharashtra, India</title>
   </head>
   <body>

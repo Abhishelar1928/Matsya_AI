@@ -58,7 +58,7 @@ function Content() {
   const current = (warnings?.items ?? []).filter((w) => w.issued_at === latestIssued);
   const superseded = (warnings?.items.length ?? 0) - current.length;
 
-  const toneColor: Record<string, string> ={ success: 'var(--success)', warning: '#f79009', danger: 'var(--danger)', neutral: 'var(--text-faint)', info: 'var(--primary)' };
+  const toneColor: Record<string, string> ={ success: 'var(--success)', warning: 'var(--warning-solid)', danger: 'var(--danger)', neutral: 'var(--text-faint)', info: 'var(--primary)' };
 
   return (
     <div className="stack">

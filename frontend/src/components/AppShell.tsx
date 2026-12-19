@@ -1,12 +1,12 @@
 /**
- * Unified Application Shell: collapsible white sidebar (MONITOR / CONDITIONS / AT SEA),
+ * Unified Application Shell: collapsible navy sidebar (Monitor / Conditions / At sea),
  * mobile drawer, and top header with page title, district selector, sync status, and settings.
  */
 
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   ChevronDown, ChevronRight, CloudSun, Compass, Fish, LayoutDashboard,
-  Map as MapIcon, MapPinned, Menu, RefreshCw, Settings, ShieldCheck, Users, WifiOff,
+  Map as MapIcon, MapPinned, Menu, Moon, RefreshCw, Settings, ShieldCheck, Sun, Users, WifiOff,
   type LucideIcon,
 } from 'lucide-react';
 import { href, type RouteId } from '../lib/router';
@@ -24,7 +24,7 @@ interface NavItem { id: RouteId; icon: LucideIcon; label: [string, string] }
 const NAV_GROUPS: { key: 'monitor' | 'conditions' | 'atsea'; section: [string, string]; items: NavItem[] }[] = [
   {
     key: 'monitor',
-    section: ['MONITOR', 'निरीक्षण'],
+    section: ['Monitor', 'निरीक्षण'],
     items: [
       { id: 'overview', icon: LayoutDashboard, label: ['Overview', 'आढावा'] },
       { id: 'map', icon: MapIcon, label: ['Marine Map', 'सागरी नकाशा'] },
@@ -34,7 +34,7 @@ const NAV_GROUPS: { key: 'monitor' | 'conditions' | 'atsea'; section: [string, s
   },
   {
     key: 'conditions',
-    section: ['CONDITIONS', 'परिस्थिती'],
+    section: ['Conditions', 'परिस्थिती'],
     items: [
       { id: 'safety', icon: ShieldCheck, label: ['Safety', 'सुरक्षा'] },
       { id: 'weather', icon: CloudSun, label: ['Weather', 'हवामान'] },
@@ -43,7 +43,7 @@ const NAV_GROUPS: { key: 'monitor' | 'conditions' | 'atsea'; section: [string, s
   },
   {
     key: 'atsea',
-    section: ['AT SEA', 'समुद्रात'],
+    section: ['At sea', 'समुद्रात'],
     items: [{ id: 'navigation', icon: Compass, label: ['Navigation', 'मार्गदर्शन'] }],
   },
 ];
@@ -61,7 +61,7 @@ const ALL = NAV_GROUPS.flatMap((g) => g.items);
 export function AppShell({ route, children }: { route: RouteId; children: ReactNode }) {
   const { mr, toggle, tr } = useLang();
   const { summary, loading, refresh, lastUpdated } = useData();
-  const { district, setDistrict, units, setUnits } = usePreferences();
+  const { district, setDistrict, units, setUnits, theme, setTheme } = usePreferences();
   const online = useOnline();
 
   const [drawer, setDrawer] = useState(false);
@@ -90,7 +90,7 @@ export function AppShell({ route, children }: { route: RouteId; children: ReactN
         <a
           className="brand"
           href={href('home')}
-          style={{ textDecoration: 'none', color: 'inherit', paddingBottom: 14, borderBottom: '1px solid var(--border)' }}
+          style={{ textDecoration: 'none', color: 'inherit', paddingBottom: 14, borderBottom: '1px solid var(--nav-line)' }}
         >
           <MatsyaLogo size={32} />
         </a>
@@ -172,9 +172,11 @@ export function AppShell({ route, children }: { route: RouteId; children: ReactN
           {!online ? (
             <Badge tone="neutral" icon={WifiOff}>{tr('Offline', 'ऑफलाइन')}</Badge>
           ) : (
-            <Badge tone={dataStatus === 'LIVE' ? 'success' : 'info'}>
-              {lastUpdated ? `${tr('Synced', 'सिंक')} ${fmtTime(lastUpdated)}` : tr('Syncing…', 'सिंक होत आहे…')}
-            </Badge>
+            <span className="hide-sm">
+              <Badge tone={dataStatus === 'LIVE' ? 'success' : 'info'}>
+                {lastUpdated ? `${tr('Synced', 'सिंक')} ${fmtTime(lastUpdated)}` : tr('Syncing…', 'सिंक होत आहे…')}
+              </Badge>
+            </span>
           )}
 
           <Button
@@ -183,6 +185,14 @@ export function AppShell({ route, children }: { route: RouteId; children: ReactN
             onClick={refresh}
             disabled={loading}
             aria-label={tr('Refresh data', 'डेटा रीफ्रेश करा')}
+            className="hide-sm"
+          />
+
+          <Button
+            variant="ghost"
+            icon={theme === 'dark' ? Sun : Moon}
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            aria-label={theme === 'dark' ? tr('Switch to light mode', 'लाइट मोड वापरा') : tr('Switch to dark mode', 'डार्क मोड वापरा')}
             className="hide-sm"
           />
 
@@ -207,6 +217,19 @@ export function AppShell({ route, children }: { route: RouteId; children: ReactN
                   <Button variant="secondary" size="sm" block onClick={toggle}>
                     {mr ? 'Switch to English' : 'मराठी मध्ये पहा'}
                   </Button>
+                </div>
+                <div>
+                  <div className="text-xs text-muted" style={{ marginBottom: 6 }}>
+                    {tr('Appearance', 'स्वरूप')}
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+                    <Button variant={theme === 'light' ? 'primary' : 'secondary'} size="sm" icon={Sun} aria-pressed={theme === 'light'} onClick={() => setTheme('light')}>
+                      {tr('Light', 'लाइट')}
+                    </Button>
+                    <Button variant={theme === 'dark' ? 'primary' : 'secondary'} size="sm" icon={Moon} aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}>
+                      {tr('Dark', 'डार्क')}
+                    </Button>
+                  </div>
                 </div>
                 <div>
                   <div className="text-xs text-muted" style={{ marginBottom: 6 }}>

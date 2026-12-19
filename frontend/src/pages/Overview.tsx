@@ -1,21 +1,24 @@
-/** Overview — Unified white-bluish NASA-styled Marine Intelligence homepage. */
+/** Overview — the safety answer first, then readings, map, forecast and data sources. */
 
 import { useMemo } from 'react';
 import {
-  ArrowRight, CloudSun, Compass, Droplets, Fish, Map as MapIcon,
+  ArrowRight, CloudSun, Compass, Fish, Map as MapIcon,
   MapPinned, ShieldCheck, Thermometer, Waves, Wind,
 } from 'lucide-react';
-import { Card, Metric, StatusBadge } from '../components/ui';
+import { TimeSeriesChart } from '../components/charts';
+import { Card, StatusBadge } from '../components/ui';
 import { MarineMap } from '../map/MarineMap';
-import { conditionsAt, useData } from '../lib/data';
-import { districtLabel } from '../lib/districts';
-import { fmtDate, fmtDateTime, fmtNum } from '../lib/format';
+import { conditionsAt, hourIndexNow, useData } from '../lib/data';
+import { DISTRICTS, districtLabel } from '../lib/districts';
+import { fmtDate, fmtDateTime, fmtNum, fmtTime } from '../lib/format';
 import { useLang } from '../lib/lang';
+import { activityTier } from '../lib/predictionMetrics';
 import { DISTRICT_COORDS, usePreferences } from '../lib/preferences';
 import { href } from '../lib/router';
-import { safetyMeta } from '../lib/status';
-import { UnderwaterFishCanvas } from '../website/components/UnderwaterFishCanvas';
+import { freshnessMeta, safetyMeta } from '../lib/status';
 import { PageState } from './shared';
+
+const KMH_PER_KNOT = 1.852;
 
 export function Overview() {
   return (
@@ -26,7 +29,7 @@ export function Overview() {
 }
 
 function OverviewContent() {
-  const { summary, forecast, oceanLayers, communityMap } = useData();
+  const { summary, forecast, warnings, oceanLayers, communityMap } = useData();
   const { mr, tr } = useLang();
   const { district, units } = usePreferences();
   const data = summary!;
@@ -34,207 +37,215 @@ function OverviewContent() {
   const activeDistrict = district === 'all' ? 'Mumbai' : district;
   const focus = district === 'all' ? null : DISTRICT_COORDS[district];
   const cond = conditionsAt(forecast, activeDistrict);
-  const safety = safetyMeta(data.marine_safety.overall_status);
 
-  const intelligence = useMemo(() => {
-    const cells = data.predictions;
-    const thr = data.metadata.decision_threshold ?? 0.25;
-    let high = 0;
-    let medium = 0;
-    let low = 0;
-    cells.forEach((c) => {
-      if (c.predicted_apparent_fishing_binary === 1) high += 1;
-      else if (c.predicted_apparent_fishing_probability >= thr * 0.55) medium += 1;
-      else low += 1;
+  const status = data.marine_safety.overall_status;
+  const safety = safetyMeta(status);
+  const confirmed = status === 'SAFE_CONFIRMED';
+  const headline = confirmed
+    ? tr('No marine warnings for the Maharashtra coast', 'महाराष्ट्र किनाऱ्यासाठी कोणताही सागरी इशारा नाही')
+    : safety.label[mr ? 1 : 0];
+  // Without a current bulletin, a "valid until" date would read as reassurance.
+  const validUntil = status === 'NO_WARNING_DATA' ? null : warnings?.valid_until;
+
+  const nautical = units === 'nautical';
+  const windUnit = nautical ? 'kt' : 'km/h';
+  const toWind = (v: number | null | undefined) => (v == null ? null : nautical ? v / KMH_PER_KNOT : v);
+
+  const activity = useMemo(() => {
+    const n = { high: 0, moderate: 0, low: 0 };
+    data.predictions.forEach((c) => {
+      const tier = activityTier(c);
+      n[tier === 'high' || tier === 'moderate' ? tier : 'low'] += 1;
     });
-    const denom = cells.length || 1;
-    return {
-      total: cells.length,
-      high,
-      medium,
-      low,
-      highPct: (high / denom) * 100,
-      medPct: (medium / denom) * 100,
-      lowPct: (low / denom) * 100,
-    };
-  }, [data]);
+    return n;
+  }, [data.predictions]);
+  const totalCells = data.predictions.length || 1;
 
-  const windVal = cond?.wind != null
-    ? (units === 'nautical' ? fmtNum(cond.wind / 1.852, 1) : fmtNum(cond.wind, 0))
-    : '—';
-  const windUnit = units === 'nautical' ? 'kt' : 'km/h';
+  const hourly = forecast?.districts.find((d) => d.district === activeDistrict)?.hourly;
+  const start = hourly ? hourIndexNow(hourly.time) : -1;
+  const windTimes = hourly && start >= 0 ? hourly.time.slice(start, start + 25) : [];
+  const windValues = hourly && start >= 0 ? hourly.wind_speed_kmh.slice(start, start + 25).map(toWind) : [];
 
-  const chlLayer = oceanLayers?.layers?.chlorophyll;
-  const chlRange = chlLayer?.observed_range;
-  const chlText = chlRange?.min != null && chlRange?.max != null
-    ? `${chlRange.min.toFixed(2)}–${chlRange.max.toFixed(2)}`
-    : chlLayer?.status === 'LIVE' ? 'VIIRS' : '—';
-  const chlStamp = chlLayer?.observation_timestamp ?? chlLayer?.acquisition_date ?? null;
-  const condTime = cond?.time ?? forecast?.retrieved_at ?? null;
+  const chl = oceanLayers?.layers?.chlorophyll;
+  const chlRange = chl?.observed_range;
+  const chlStamp = chl?.observation_timestamp ?? chl?.acquisition_date ?? null;
+  const threshold = data.metadata.decision_threshold;
 
-  const thrPct = data.metadata.decision_threshold != null
-    ? `${(data.metadata.decision_threshold * 100).toFixed(0)}%`
-    : null;
-  const modeLabel = data.metadata.prediction_mode === 'seasonal_climatology'
-    ? tr('Seasonal Climatology', 'हंगामी संदर्भ')
-    : tr('Daily Operational', 'दैनिक अंदाज');
+  const readings = [
+    { icon: Waves, label: tr('Wave height', 'लाटांची उंची'), value: fmtNum(cond?.wave), unit: 'm' },
+    { icon: Wind, label: tr('Wind', 'वारा'), value: fmtNum(toWind(cond?.wind), 0), unit: windUnit },
+    { icon: Wind, label: tr('Gusts', 'झोत'), value: fmtNum(toWind(cond?.gust), 0), unit: windUnit },
+    { icon: Thermometer, label: tr('Sea temperature', 'समुद्राचे तापमान'), value: fmtNum(cond?.sst), unit: '°C' },
+  ];
+
+  const stats: { n: number; label: string; color: string; opacity?: number }[] = [
+    { n: activity.high, label: tr('High', 'जास्त'), color: 'var(--map-high)' },
+    { n: activity.moderate, label: tr('Moderate', 'मध्यम'), color: 'var(--map-moderate)', opacity: 0.75 },
+    { n: activity.low, label: tr('Low', 'कमी'), color: 'var(--map-low)', opacity: 0.5 },
+    { n: data.pfz_advisory.count, label: tr('INCOIS zones', 'INCOIS क्षेत्रे'), color: 'var(--pfz)' },
+  ];
+
+  const fresh = data.source_freshness;
+  const sources = [
+    { name: 'INCOIS PFZ', status: fresh?.incois_pfz?.status },
+    { name: 'IMD Mumbai', status: fresh?.imd_marine_warnings?.status },
+    { name: 'Open-Meteo', status: fresh?.open_meteo_marine?.status },
+    { name: 'Global Fishing Watch', status: fresh?.global_fishing_watch?.status },
+  ];
+
+  const links = [
+    { route: 'map' as const, icon: MapIcon, label: tr('Marine map', 'सागरी नकाशा') },
+    { route: 'safety' as const, icon: ShieldCheck, label: tr('Safety', 'सुरक्षा') },
+    { route: 'weather' as const, icon: CloudSun, label: tr('Weather', 'हवामान') },
+    { route: 'districts' as const, icon: MapPinned, label: tr('Districts', 'जिल्हे') },
+    { route: 'navigation' as const, icon: Compass, label: tr('Navigation', 'मार्गदर्शन') },
+    { route: 'zones' as const, icon: Fish, label: tr('Fishing zones', 'मासेमारी क्षेत्रे') },
+  ];
 
   return (
     <div className="stack">
-      {/* A. Welcome Section */}
-      <section className="welcome-banner" aria-label={tr('Overview welcome', 'परिचय')}>
-        <UnderwaterFishCanvas contained />
-        <div className="welcome-banner-inner">
-          <div style={{ maxWidth: 680 }}>
-            <div className="welcome-eyebrow">
-              {tr('ARABIAN SEA · MAHARASHTRA SECTOR', 'अरबी समुद्र · महाराष्ट्र विभाग')}
-            </div>
-            <h1 className="page-title" style={{ fontSize: 'clamp(1.35rem, 2.3vw, 1.8rem)' }}>
-              {tr('Marine Intelligence, Simplified.', 'सागरी माहिती, सोप्या स्वरूपात.')}
-            </h1>
-            <p className="page-description" style={{ marginTop: 8, fontSize: 14.5 }}>
-              {tr(
-                'Explore fishing predictions, ocean conditions and marine safety information through MatsyaAI.',
-                'मत्स्यAI द्वारे मासेमारी अंदाज, समुद्र परिस्थिती आणि सागरी सुरक्षा माहिती सहज पहा.',
-              )}
+      <div className="overview-top">
+        <div className="overview-lead">
+          <section className="overview-answer">
+            <StatusBadge meta={safety} mr={mr} long={confirmed} />
+            <h1>{headline}</h1>
+            <p>
+              {safety.description[mr ? 1 : 0]}{' '}
+              {validUntil && `${tr('Bulletin valid until', 'पत्रक वैध:')} ${fmtDate(validUntil)}. `}
+              {tr('Check again before you leave.', 'निघण्यापूर्वी पुन्हा तपासा.')}
             </p>
-          </div>
-          <StatusBadge meta={safety} mr={mr} long />
+          </section>
+
+          <section>
+            <h2 className="overview-section-title">
+              {districtLabel(activeDistrict, mr)}{cond && ` · ${fmtTime(cond.time)}`}
+            </h2>
+            <div className="card readings">
+              {readings.map((r) => (
+                <div key={r.label}>
+                  <div className="metric-label"><r.icon aria-hidden />{r.label}</div>
+                  <div className="metric-value">{r.value}<small>{r.unit}</small></div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <Card
+            title={tr('Wind over the next 24 hours', 'पुढील २४ तासांतील वारा')}
+            actions={<a className="btn btn-ghost btn-sm" href={href('weather')}>{tr('Full forecast', 'पूर्ण अंदाज')} <ArrowRight size={14} aria-hidden /></a>}
+          >
+            {windTimes.length > 0 ? (
+              <TimeSeriesChart
+                times={windTimes}
+                series={[{ id: 'wind', label: tr('Wind', 'वारा'), color: 'var(--series-1)', values: windValues }]}
+                unit={windUnit}
+                digits={0}
+                height={190}
+                nowMarker={false}
+                ariaLabel={tr('Wind speed, next 24 hours', 'वाऱ्याचा वेग, पुढील २४ तास')}
+              />
+            ) : (
+              <p className="text-muted">{tr('Wind forecast is unavailable.', 'वाऱ्याचा अंदाज उपलब्ध नाही.')}</p>
+            )}
+          </Card>
         </div>
-      </section>
 
-      {/* B. Main Interactive Maharashtra Marine Map */}
-      <Card
-        title={tr(
-          district === 'all'
-            ? 'Maharashtra Coastline Map'
-            : `${districtLabel(district, mr)} Coastline Map`,
-          district === 'all'
-            ? 'महाराष्ट्र किनारपट्टी नकाशा'
-            : `${districtLabel(district, mr)} किनारा नकाशा`,
-        )}
-        subtitle={tr(
-          'Predicted fishing zones, coastal districts, GEBCO bathymetry, and INCOIS advisories',
-          'अपेक्षित मासेमारी क्षेत्रे, सागरी जिल्हे, खोली रेषा आणि INCOIS सल्ले',
-        )}
-        actions={
-          <a className="btn btn-secondary btn-sm" href={href('map')}>
-            {tr('Full Map', 'पूर्ण नकाशा')} <ArrowRight size={14} aria-hidden />
-          </a>
-        }
-        flush
-      >
-        <MarineMap data={data} oceanLayers={oceanLayers} communityMap={communityMap} mr={mr} height={470} focus={focus} flush layersCollapsed />
-      </Card>
-
-      {/* C. Marine Conditions — 4 Compact Telemetry Panels */}
-      <div className="grid-kpi">
-        <Metric
-          label={tr('Sea Surface Temp', 'समुद्र पृष्ठभाग तापमान')}
-          icon={Thermometer}
-          value={fmtNum(cond?.sst)}
-          unit="°C"
-          sub={`${districtLabel(activeDistrict, mr)}${condTime ? ` · ${fmtDateTime(condTime)}` : ''}`}
-        />
-        <Metric
-          label={tr('Wind Speed', 'वाऱ्याचा वेग')}
-          icon={Wind}
-          value={windVal}
-          unit={windUnit}
-          sub={condTime ? fmtDateTime(condTime) : tr('Open-Meteo Marine', 'Open-Meteo अंदाज')}
-        />
-        <Metric
-          label={tr('Wave Height', 'लाटांची उंची')}
-          icon={Waves}
-          value={fmtNum(cond?.wave)}
-          unit="m"
-          sub={cond?.period != null ? `${tr('Period', 'कालावधी')} ${fmtNum(cond.period, 1)} s` : districtLabel(activeDistrict, mr)}
-        />
-        <Metric
-          label={tr('Chlorophyll-a', 'क्लोरोफिल-a')}
-          icon={Droplets}
-          value={chlText}
-          unit={chlRange ? (chlLayer?.units ?? 'mg/m³') : undefined}
-          sub={chlStamp ? fmtDateTime(chlStamp) : tr('Satellite ocean color', 'उपग्रह सागरी रंग')}
-        />
+        <Card
+          className="card-fill"
+          title={district === 'all' ? tr('Maharashtra coast', 'महाराष्ट्र किनारा') : `${districtLabel(district, mr)} ${tr('coast', 'किनारा')}`}
+          actions={<a className="btn btn-ghost btn-sm" href={href('map')}>{tr('Full map', 'पूर्ण नकाशा')} <ArrowRight size={14} aria-hidden /></a>}
+          flush
+        >
+          <MarineMap data={data} oceanLayers={oceanLayers} communityMap={communityMap} mr={mr} height={560} focus={focus} flush layersCollapsed />
+        </Card>
       </div>
 
-      {/* D. Fishing Intelligence */}
-      <Card
-        title={tr('Fishing Intelligence', 'मासेमारी क्षेत्र अंदाज')}
-        subtitle={
-          data.metadata.seasonal_anchor_date
-            ? `${modeLabel} · ${tr('Seasonal reference anchor', 'हंगामी संदर्भ')}: ${fmtDate(data.metadata.seasonal_anchor_date)}${thrPct ? ` · ${tr('Threshold', 'मर्यादा')} ≥ ${thrPct}` : ''}`
-            : `${modeLabel} · ${tr('Forecast period', 'अंदाज कालावधी')}: ${fmtDateTime(data.metadata.prediction_timestamp)}${thrPct ? ` · ${tr('Threshold', 'मर्यादा')} ≥ ${thrPct}` : ''}`
-        }
-        actions={
-          <a className="btn btn-primary btn-sm" href={href('zones')}>
-            {tr('Fishing Zones', 'मासेमारी क्षेत्रे')} <ArrowRight size={14} aria-hidden />
-          </a>
-        }
-      >
-        <div className="grid-kpi">
-          <div>
-            <div className="text-xs text-muted">{tr('Predicted Grid Cells', 'एकूण ग्रिड क्षेत्रे')}</div>
-            <div className="metric-value" style={{ marginTop: 4 }}>
-              {intelligence.total} <small>({data.pfz_advisory.count} PFZ)</small>
-            </div>
+      <div className="grid-2">
+        <Card className="card-fill" title={tr('Conditions by district', 'जिल्हानिहाय परिस्थिती')} flush>
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>{tr('District', 'जिल्हा')}</th>
+                  <th className="right">{tr('Wave', 'लाटा')}, m</th>
+                  <th className="right">{tr('Wind', 'वारा')}, {windUnit}</th>
+                  <th className="right">{tr('Sea', 'समुद्र')}, °C</th>
+                </tr>
+              </thead>
+              <tbody>
+                {DISTRICTS.map((d) => {
+                  const c = conditionsAt(forecast, d);
+                  return (
+                    <tr key={d} className={d === activeDistrict ? 'selected' : undefined}>
+                      <td className="strong">{districtLabel(d, mr)}</td>
+                      <td className="right">{fmtNum(c?.wave)}</td>
+                      <td className="right">{fmtNum(toWind(c?.wind), 0)}</td>
+                      <td className="right">{fmtNum(c?.sst)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-          <div>
-            <div className="text-xs text-muted">{tr('High Activity', 'जास्त हालचाल')}</div>
-            <div className="metric-value" style={{ color: 'var(--primary)', marginTop: 4 }}>
-              {intelligence.high}
-            </div>
-          </div>
-          <div>
-            <div className="text-xs text-muted">{tr('Moderate Activity', 'मध्यम हालचाल')}</div>
-            <div className="metric-value" style={{ color: 'var(--accent-cyan)', marginTop: 4 }}>
-              {intelligence.medium}
-            </div>
-          </div>
-          <div>
-            <div className="text-xs text-muted">{tr('Low Activity', 'कमी हालचाल')}</div>
-            <div className="metric-value" style={{ color: 'var(--text-secondary)', marginTop: 4 }}>
-              {intelligence.low}
-            </div>
-          </div>
-        </div>
-        <div className="intel-bar" aria-label={tr('Suitability breakdown bar', 'शक्यता विभाजन')}>
-          <div style={{ width: `${intelligence.highPct}%`, background: '#1976B9' }} />
-          <div style={{ width: `${intelligence.medPct}%`, background: '#49B8D5' }} />
-          <div style={{ width: `${intelligence.lowPct}%`, background: '#CBDCEB' }} />
-        </div>
-      </Card>
+        </Card>
 
-      {/* E. Quick Access */}
-      <Card title={tr('Quick Access', 'जलद दुवे')}>
-        <div className="quick-tiles">
-          <a className="quick-tile" href={href('map')}>
-            <span className="quick-tile-icon"><MapIcon size={17} aria-hidden /></span>
-            <span>{tr('Marine Map', 'सागरी नकाशा')}</span>
-          </a>
-          <a className="quick-tile" href={href('safety')}>
-            <span className="quick-tile-icon"><ShieldCheck size={17} aria-hidden /></span>
-            <span>{tr('Safety', 'सुरक्षा')}</span>
-          </a>
-          <a className="quick-tile" href={href('weather')}>
-            <span className="quick-tile-icon"><CloudSun size={17} aria-hidden /></span>
-            <span>{tr('Weather', 'हवामान')}</span>
-          </a>
-          <a className="quick-tile" href={href('districts')}>
-            <span className="quick-tile-icon"><MapPinned size={17} aria-hidden /></span>
-            <span>{tr('Districts', 'जिल्हे')}</span>
-          </a>
-          <a className="quick-tile" href={href('navigation')}>
-            <span className="quick-tile-icon"><Compass size={17} aria-hidden /></span>
-            <span>{tr('Navigation', 'मार्गदर्शन')}</span>
-          </a>
-          <a className="quick-tile" href={href('zones')}>
-            <span className="quick-tile-icon"><Fish size={17} aria-hidden /></span>
-            <span>{tr('Fishing Zones', 'मासेमारी क्षेत्रे')}</span>
-          </a>
+        <div className="stack">
+          <Card
+            title={tr('Predicted fishing activity', 'अपेक्षित मासेमारी हालचाल')}
+            actions={<a className="btn btn-ghost btn-sm" href={href('zones')}>{tr('Fishing zones', 'मासेमारी क्षेत्रे')} <ArrowRight size={14} aria-hidden /></a>}
+          >
+            <div className="intel-bar" role="img" aria-label={tr('Share of sea areas by predicted activity', 'अपेक्षित हालचालीनुसार क्षेत्रांचे प्रमाण')}>
+              {stats.slice(0, 3).map((s) => (
+                <div key={s.label} style={{ width: `${(s.n / totalCells) * 100}%`, background: s.color, opacity: s.opacity }} />
+              ))}
+            </div>
+            <div className="activity-stats">
+              {stats.map((s) => (
+                <div key={s.label}>
+                  <div className="metric-value">{s.n}</div>
+                  <div className="text-sm text-muted">
+                    <span className="legend-swatch" style={{ background: s.color, opacity: s.opacity }} aria-hidden />{s.label}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="text-sm text-muted">
+              {tr('Sea areas at each level.', 'प्रत्येक पातळीतील सागरी क्षेत्रे.')}{' '}
+              {data.metadata.prediction_mode === 'seasonal_climatology' && data.metadata.seasonal_anchor_date
+                ? `${tr('Seasonal estimate, reference date', 'हंगामी अंदाज, संदर्भ दिनांक')} ${fmtDate(data.metadata.seasonal_anchor_date)}.`
+                : `${tr('Forecast made', 'अंदाज वेळ')} ${fmtDateTime(data.metadata.prediction_timestamp)}.`}{' '}
+              {threshold != null && `${tr('High means at least', 'जास्त म्हणजे किमान')} ${(threshold * 100).toFixed(0)}%. `}
+              {tr('This predicts fishing activity, not a guaranteed catch.', 'हा हालचालीचा अंदाज आहे, मासे मिळण्याची हमी नाही.')}
+            </p>
+            {chlRange?.min != null && chlRange?.max != null && (
+              <p className="text-sm text-muted" style={{ marginTop: 6 }}>
+                {tr('Chlorophyll-a', 'क्लोरोफिल-a')}: {chlRange.min.toFixed(2)}–{chlRange.max.toFixed(2)} {(chl?.units ?? 'mg/m³').replace('mg m^-3', 'mg/m³')}
+                {chlStamp && ` · ${fmtDate(chlStamp)}`}
+              </p>
+            )}
+          </Card>
+
+          <Card title={tr('Data sources', 'माहितीचे स्रोत')}>
+            <dl className="source-list">
+              {sources.map((s) => (
+                <div key={s.name}>
+                  <dt>{s.name}</dt>
+                  <dd><StatusBadge meta={freshnessMeta(s.status)} mr={mr} /></dd>
+                </div>
+              ))}
+            </dl>
+          </Card>
         </div>
-      </Card>
+      </div>
+
+      <nav className="quick-tiles" aria-label={tr('Quick access', 'जलद दुवे')}>
+        {links.map((l) => (
+          <a key={l.route} className="quick-tile" href={href(l.route)}>
+            <span className="quick-tile-icon"><l.icon size={17} aria-hidden /></span>
+            <span>{l.label}</span>
+          </a>
+        ))}
+      </nav>
     </div>
   );
 }

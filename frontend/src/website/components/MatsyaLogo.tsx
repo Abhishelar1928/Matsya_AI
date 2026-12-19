@@ -1,4 +1,4 @@
-/** Clean geometric MatsyaAI marine intelligence emblem + NASA-styled wordmark. */
+/** Clean geometric MatsyaAI marine intelligence emblem + wordmark. The wordmark inherits the surrounding text colour. */
 
 interface LogoProps {
   size?: number;
@@ -21,50 +21,25 @@ export function MatsyaLogo({ size = 34 }: LogoProps) {
           width="34"
           height="34"
           rx="6"
-          fill="#EDF6FD"
-          stroke="#1976B9"
-          strokeOpacity="0.38"
-          strokeWidth="1.2"
+          fill="#FFFFFF"
+          stroke="#A9CCE6"
+          strokeWidth="1"
         />
         <path
           d="M6 21C10.5 14.5 16.5 13 22 16C25 17.6 27.6 15.6 30 13"
-          stroke="#1976B9"
+          stroke="#1769AA"
           strokeWidth="2.1"
           strokeLinecap="round"
         />
         <path
           d="M7 25C12.5 21 18.5 21 24 23.5C26.5 24.6 28.4 23.8 30 22.5"
-          stroke="#3CB4D8"
+          stroke="#0F8A7E"
           strokeWidth="1.8"
           strokeLinecap="round"
         />
-        <circle cx="19.5" cy="14.5" r="2.2" fill="#0F2B46" />
+        <circle cx="19.5" cy="14.5" r="2.2" fill="#0B2A4A" />
       </svg>
-      <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.08 }}>
-        <span
-          style={{
-            fontFamily: "var(--font-nasa, 'Orbitron', sans-serif)",
-            fontWeight: 800,
-            fontSize: 16,
-            letterSpacing: '0.05em',
-            color: '#0F2B46',
-          }}
-        >
-          MATSYA<span style={{ color: '#1976B9' }}>AI</span>
-        </span>
-        <span
-          style={{
-            fontFamily: "var(--font-mono, 'Share Tech Mono', monospace)",
-            fontSize: 9,
-            letterSpacing: '0.16em',
-            textTransform: 'uppercase',
-            color: '#5C7690',
-            marginTop: 2,
-          }}
-        >
-          Marine Intelligence
-        </span>
-      </span>
+      <span style={{ fontWeight: 700, fontSize: Math.round(size * 0.6), lineHeight: 1.1 }}>MatsyaAI</span>
     </span>
   );
 }

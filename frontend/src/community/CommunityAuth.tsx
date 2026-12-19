@@ -144,7 +144,7 @@ export function CommunityAuth({ onAuthenticated }: Props) {
           </label>
 
           {mode === 'register' && (
-            <div style={{ display: 'grid', gap: 8, padding: 10, background: 'var(--surface-2, #f4f8fc)', borderRadius: 8, border: '1px solid var(--border)' }}>
+            <div style={{ display: 'grid', gap: 8, padding: 10, background: 'var(--surface-muted)', borderRadius: 8, border: '1px solid var(--border)' }}>
               <div className="text-xs fw-600" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <ShieldCheck size={14} aria-hidden />
                 {tr('Privacy & Consent', 'गोपनीयता आणि संमती')}
@@ -183,7 +183,7 @@ export function CommunityAuth({ onAuthenticated }: Props) {
           )}
 
           {error && (
-            <div role="alert" style={{ color: '#b91c1c', background: '#fef2f2', padding: '8px 10px', borderRadius: 6, fontSize: 13 }}>
+            <div role="alert" style={{ color: 'var(--danger)', background: 'var(--danger-bg)', padding: '8px 10px', borderRadius: 6, fontSize: 13 }}>
               {error}
             </div>
           )}

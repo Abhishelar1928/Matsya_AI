@@ -1,7 +1,7 @@
 /**
  * Expedition Mode UI adapter — maps the expedition screens onto the shared
- * MatsyaAI design system (light, minimal). Keeps the original exported API.
- * Colours are hex (not CSS vars) because Leaflet writes them as SVG attributes.
+ * MatsyaAI design system. Keeps the original exported API.
+ * Colours are theme variables; they also resolve in Leaflet's SVG attributes.
  */
 
 import type { CSSProperties, ReactNode } from 'react';
@@ -10,18 +10,18 @@ import { safetyMeta, type Tone } from '../../lib/status';
 import { fmtDateTime } from '../../lib/format';
 
 export const colors = {
-  bg: '#f6f7f9',
-  card: '#ffffff',
-  border: '#e4e7ec',
-  text: '#0b1f33',
-  muted: '#667085',
-  accent: '#0b6bcb',
-  green: '#067647',
-  amber: '#b54708',
-  red: '#b42318',
-  slate: '#475467',
-  pfz: '#0f8a66',
-  landing: '#0b1f33',
+  bg: 'var(--bg)',
+  card: 'var(--surface)',
+  border: 'var(--border)',
+  text: 'var(--text)',
+  muted: 'var(--text-muted)',
+  accent: 'var(--primary)',
+  green: 'var(--success)',
+  amber: 'var(--warning)',
+  red: 'var(--danger)',
+  slate: 'var(--neutral)',
+  pfz: 'var(--pfz)',
+  landing: 'var(--landing)',
 };
 
 const toneByColor: Record<string, Tone> = {

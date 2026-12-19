@@ -37,9 +37,9 @@ export function LocationPickerMap({ latitude, longitude, onSelect, height = 240,
 
     const marker = L.circleMarker([latitude, longitude], {
       radius: 8,
-      color: '#0f2b46',
+      color: 'var(--landing)',
       weight: 2,
-      fillColor: '#1976b9',
+      fillColor: 'var(--primary)',
       fillOpacity: 0.85,
     }).addTo(map);
 
