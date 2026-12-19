@@ -1,0 +1,30 @@
+\chapter{Conclusion and Further Work}
+
+\section{Conclusion}\label{sec:conclusion}
+This project successfully designed, implemented, and verified \textbf{MatsyaAI Maharashtra}, bridging causal spatiotemporal machine learning, offline-first web engineering, privacy-preserving participatory sensing, and affordable embedded marine electronics. All five stated objectives were achieved:
+\begin{enumerate}
+    \item \textbf{Scientifically Grounded Forecasting:} \texttt{Phase4\_SpatioOcean\_v1} delivers calibrated next-day apparent fishing-activity probabilities (\textbf{ROC-AUC = 0.9254}, \textbf{PR-AUC = 0.5444}, \textbf{ECE = 0.0067} on the unseen 2024 test year) with verified leak-free 6-fold expanding-window validation and single-pass dual Platt calibration.
+    \item \textbf{Decoupled Maritime Safety:} Both the backend/PWA and the ESP32 firmware enforce an independent \textbf{SafetyGate} ensuring severe marine weather or official warnings are never suppressed by high ML activity scores.
+    \item \textbf{True Offline Endurance:} Workbox PWA caching, IndexedDB voyage storage, 12 offline ocean GeoJSON/PNG layers, and ESP32 NVS/SD persistence guarantee uninterrupted navigation after leaving cellular coverage.
+    \item \textbf{Ethical Community Integration:} An 8-table PostGIS network captures bilingual artisanal trip logs with $k$-anonymity ($\ge 3$ verified reports from $\ge 2$ contributors), explicit zero-catch honesty, and an isolated promotion gate.
+    \item \textbf{Low-Cost Deck Hardware:} The DOIT ESP32 DEVKIT V1 chartplotter runs 9 high-contrast screens (including an animated \texttt{MATSYA AI} hero home page and a Dark Mode 51-vertex nautical chart) and 5 safety/navigation overlays within $20.7\%$ static RAM and $40.1\%$ flash, verified on physical hardware over \texttt{COM3}.
+\end{enumerate}
+
+\section{Known Limitations}\label{sec:limitations}
+To maintain rigorous engineering honesty, the following current limitations are explicitly documented:
+\begin{itemize}
+    \item \textbf{Activity vs. Catch Target:} The model predicts apparent AIS fishing activity ($>1.0$~h), not biomass, species distribution, or guaranteed catch.
+    \item \textbf{Unattached External Hardware Buses:} Depth sounder, AIS receiver, barometer, and external alarm buzzer hardware are not wired in the current bench prototype; \texttt{ext\_interfaces.h} and Screen \textit{System Diags (2/2 EXT)} explicitly report each as \texttt{NOT CONNECTED}.
+    \item \textbf{Outdoor GNSS Dependency:} Anchor Watch refuses to arm without a valid outdoor GPS fix, and coastal/MPA proximity readouts report \texttt{--} indoors.
+    \item \textbf{Simplified Charts:} Vector shorelines and $\sim 1$~km land masks are decision-support aids and do not replace official NHO/ENC hydrographic charts for reef, shoal, or wreck avoidance.
+    \item \textbf{Landing Centre Verification:} Mock seed harbour coordinates carry \texttt{verified=False} until field-surveyed.
+\end{itemize}
+
+\section{Future Scope}\label{sec:future}
+Future extensions planned for MatsyaAI Maharashtra include:
+\begin{enumerate}
+    \item \textbf{External Marine Bus Hardware:} Wiring physical NMEA~0183 depth sounders, AIS receivers, I2C BMP280 barometers, and piezo alarm buzzers into the defined \texttt{ext\_interfaces.h} drivers.
+    \item \textbf{Rugged Marine Enclosure and Solar Power:} Packaging the ESP32 chartplotter in an IP67 sunlight-readable deck enclosure with LiFePO4 battery management, solar trickle charging, and automatic screen dimming.
+    \item \textbf{Expanded Oceanographic Feeds:} Integrating live INCOIS Ocean State Forecasts (OSF) with full TLS certificate-chain verification and pre-rendered high-resolution MBTiles/RGB565 basemaps on microSD.
+    \item \textbf{Community-Enhanced Model Promotion:} Collecting $\ge 50$ verified artisanal trips across multiple Maharashtra districts to test \texttt{COMMUNITY\_ENHANCED\_MODE} against the frozen Phase~4 baseline via the isolated promotion gate.
+\end{enumerate}

@@ -213,7 +213,7 @@ void MatsyaChartplotterUI::begin(MatsyaTheme initialTheme) {
 MatsyaUiState MatsyaChartplotterUI::makeDefaultState() {
   MatsyaUiState st;
   memset(&st, 0, sizeof(st));
-  st.screen           = MSCR_MARINE_CHART;
+  st.screen           = MSCR_HOME;
   st.theme            = MATSYA_THEME_DARK;
   st.alerts           = MALERT_NONE;
   st.faultPreviewMask = MALERT_NONE;
@@ -298,6 +298,14 @@ void MatsyaChartplotterUI::handleKey(MatsyaUiState& st, MatsyaUiKey key, size_t 
   }
 
   switch (st.screen) {
+    case MSCR_HOME:
+      if (key == MKEY_LOCK) st.screen = MSCR_MARINE_CHART;
+      else if (key == MKEY_LONG_PREV) { st.activeOverlay = MOVL_SAFETY; st.overlayCursor = 0; }
+      else if (key == MKEY_LONG_NEXT) { st.activeOverlay = MOVL_MARINE_TOOLS; st.overlayCursor = 0; st.toolsTab = 0; }
+      else if (key == MKEY_NEXT) st.screen = MSCR_OVERVIEW;
+      else if (key == MKEY_PREV) st.screen = MSCR_SEA_CONDITIONS;
+      break;
+
     case MSCR_OVERVIEW:
       if (key == MKEY_LOCK) st.screen = MSCR_MARINE_CHART;
       else if (key == MKEY_LONG_PREV) { st.activeOverlay = MOVL_SAFETY; st.overlayCursor = 0; }
@@ -467,6 +475,7 @@ void MatsyaChartplotterUI::drawPass(int16_t oy,
     drawOverlay(oy, st, pal, bundle, gps, compass, sync);
   } else {
     switch (st.screen) {
+      case MSCR_HOME:           drawHomeScreen(oy, st, pal, gps, compass); break;
       case MSCR_OVERVIEW:       drawOverviewScreen(oy, st, pal, bundle, gps); break;
       case MSCR_MARINE_CHART:   drawMarineChartScreen(oy, st, pal, bundle, gps, compass, nav); break;
       case MSCR_HOTSPOTS:       drawHotspotsScreen(oy, st, pal, gps); break;
@@ -975,6 +984,153 @@ void MatsyaChartplotterUI::drawTopbar(int16_t oy,
   _strip.setTextDatum(MC_DATUM);
   _strip.setTextColor(0xFFFF, bCol);
   _strip.drawString(bTxt, MATSYA_TFT_W - bw / 2 - 4, 12 - oy, 1);
+}
+
+void MatsyaChartplotterUI::drawHomeScreen(int16_t oy,
+                                          const MatsyaUiState& st,
+                                          const MatsyaPalette& pal,
+                                          const GpsFix& gps,
+                                          const CompassState& compass) {
+  const bool isRed = (st.theme == MATSYA_THEME_RED);
+  const uint16_t deepBg    = isRed ? 0x0000 : 0x0084; // #061624 deep Arabian Sea
+  const uint16_t midBg     = isRed ? 0x1000 : 0x0907; // Subtle center depth glow
+  const uint16_t coreBg    = isRed ? 0x1800 : 0x0969;
+  const uint16_t cyanCol   = isRed ? 0xF800 : 0x4DDA; // #49B8D5 signature MatsyaAI cyan
+  const uint16_t waveCol   = isRed ? 0x4800 : 0x124B;
+  const uint16_t fishCol   = isRed ? 0x3800 : 0x128C;
+  const uint16_t ctaBg     = isRed ? 0x2000 : 0x0948;
+  const uint16_t ctaBorder = isRed ? 0xA800 : 0x6E3B;
+  const uint16_t titleCol  = isRed ? 0xF800 : 0xFFFF;
+  const uint16_t subCol    = isRed ? 0xA800 : 0x9D9A;
+
+  // 1. Banded deep-ocean gradient backdrop (y = 0..294)
+  if (oy < 294) {
+    const uint16_t bands[10] = { deepBg, deepBg, midBg, coreBg, coreBg, coreBg, midBg, deepBg, deepBg, deepBg };
+    for (int b = 0; b < 10; ++b) {
+      const int16_t by = b * 30 - oy;
+      const int16_t bh = (b == 9) ? 24 : 30;
+      if (by + bh <= 0 || by >= MATSYA_STRIP_H) continue;
+      _strip.fillRect(0, by, MATSYA_TFT_W, bh, bands[b]);
+    }
+
+    const uint32_t now = millis();
+    const float t = static_cast<float>(now) * 0.001f;
+
+    // 2. Subtle animated ocean wave contours (top & lower background)
+    for (int16_t x = 0; x < MATSYA_TFT_W; x += 6) {
+      const float wx = static_cast<float>(x) * 0.045f;
+      const int16_t w1y = 44 + (int16_t)lroundf(sinf(wx + t * 1.1f) * 4.0f) - oy;
+      const int16_t w2y = 234 + (int16_t)lroundf(cosf(wx * 0.8f - t * 0.9f) * 4.0f) - oy;
+      if (w1y >= 0 && w1y < MATSYA_STRIP_H) _strip.fillRect(x, w1y, 3, 1, waveCol);
+      if (w2y >= 0 && w2y < MATSYA_STRIP_H) _strip.fillRect(x, w2y, 4, 1, waveCol);
+    }
+
+    // 3. Minimalist swimming fish silhouettes + rising bubbles (matching UnderwaterFishCanvas)
+    struct HomeFish { int16_t baseY; float speed; uint8_t size; int8_t dir; float phase; };
+    static const HomeFish kFish[5] = {
+      { 36,  14.0f, 8,  1, 0.2f },
+      { 76,  10.0f, 6, -1, 1.8f },
+      { 218, 12.0f, 9,  1, 3.1f },
+      { 242, 16.0f, 7, -1, 4.4f },
+      { 168,  9.0f, 6,  1, 5.2f }
+    };
+    for (uint8_t i = 0; i < 5; ++i) {
+      const float travel = fmodf(t * kFish[i].speed + kFish[i].phase * 42.0f, 292.0f);
+      const int16_t fx = (kFish[i].dir > 0) ? (-26 + (int16_t)travel) : (266 - (int16_t)travel);
+      const int16_t fy = kFish[i].baseY + (int16_t)lroundf(sinf(t * 1.6f + kFish[i].phase) * 3.0f) - oy;
+      if (fy + 8 <= 0 || fy - 8 >= MATSYA_STRIP_H) continue;
+      const int16_t sz = kFish[i].size;
+      _strip.fillRoundRect(fx - sz, fy - (sz / 2), sz * 2, sz, sz / 2, fishCol);
+      const int16_t tailWag = (int16_t)lroundf(sinf(t * 5.5f + kFish[i].phase) * 2.0f);
+      if (kFish[i].dir > 0) {
+        _strip.fillTriangle(fx - sz + 1, fy, fx - sz - 5, fy - 4 + tailWag, fx - sz - 5, fy + 4 + tailWag, fishCol);
+      } else {
+        _strip.fillTriangle(fx + sz - 1, fy, fx + sz + 5, fy - 4 + tailWag, fx + sz + 5, fy + 4 + tailWag, fishCol);
+      }
+    }
+
+    for (uint8_t b = 0; b < 6; ++b) {
+      const int16_t bx = 24 + b * 38 + (int16_t)lroundf(sinf(t * 1.4f + b) * 3.0f);
+      const int16_t by = 286 - ((int16_t)(now / (32 + b * 7) + b * 45) % 270) - oy;
+      if (by > 6 && by < MATSYA_STRIP_H - 2) {
+        _strip.drawPixel(bx, by, waveCol);
+      }
+    }
+
+    // 4. Geometric MatsyaAI Marine Emblem (matching MatsyaLogo.tsx)
+    const int16_t ey = 58 - oy;
+    if (ey < MATSYA_STRIP_H && ey + 38 > 0) {
+      const int16_t ex = 101;
+      _strip.fillRoundRect(ex, ey, 38, 38, 6, ctaBg);
+      _strip.drawRoundRect(ex, ey, 38, 38, 6, cyanCol);
+      _strip.drawLine(ex + 6, ey + 23, ex + 14, ey + 16, cyanCol);
+      _strip.drawLine(ex + 14, ey + 16, ex + 24, ey + 19, cyanCol);
+      _strip.drawLine(ex + 24, ey + 19, ex + 32, ey + 13, cyanCol);
+      _strip.drawLine(ex + 7, ey + 28, ex + 18, ey + 24, ctaBorder);
+      _strip.drawLine(ex + 18, ey + 24, ex + 31, ey + 27, ctaBorder);
+      _strip.fillCircle(ex + 21, ey + 15, 2, titleCol);
+    }
+
+    // 5. Centered Eyebrow + MATSYA AI Hero Wordmark + Subtitle
+    const int16_t eby = 104 - oy;
+    if (eby < MATSYA_STRIP_H && eby + 12 > 0) {
+      _strip.setTextDatum(MC_DATUM);
+      _strip.setTextColor(cyanCol, coreBg);
+      _strip.drawString("MARINE INTELLIGENCE", MATSYA_TFT_W / 2, eby + 5, 1);
+    }
+
+    const int16_t wy = 122 - oy;
+    if (wy < MATSYA_STRIP_H && wy + 28 > 0) {
+      const int16_t w1 = _strip.textWidth("MATSYA ", 4);
+      const int16_t w2 = _strip.textWidth("AI", 4);
+      const int16_t startX = (MATSYA_TFT_W - (w1 + w2)) / 2;
+      _strip.setTextDatum(TL_DATUM);
+      _strip.setTextColor(titleCol, coreBg);
+      _strip.drawString("MATSYA ", startX, wy, 4);
+      _strip.setTextColor(cyanCol, coreBg);
+      _strip.drawString("AI", startX + w1, wy, 4);
+    }
+
+    const int16_t sby = 154 - oy;
+    if (sby < MATSYA_STRIP_H && sby + 12 > 0) {
+      _strip.setTextDatum(MC_DATUM);
+      _strip.setTextColor(subCol, coreBg);
+      _strip.drawString("Maharashtra Coast  |  15.6N - 20.1N", MATSYA_TFT_W / 2, sby + 5, 1);
+    }
+
+    // 6. Primary "ENTER PLATFORM >" CTA Button
+    const int16_t cty = 180 - oy;
+    if (cty < MATSYA_STRIP_H && cty + 32 > 0) {
+      _strip.fillRoundRect(30, cty, MATSYA_TFT_W - 60, 32, 6, ctaBg);
+      _strip.drawRoundRect(30, cty, MATSYA_TFT_W - 60, 32, 6, ctaBorder);
+      _strip.setTextDatum(MC_DATUM);
+      _strip.setTextColor(titleCol, ctaBg);
+      _strip.drawString("ENTER PLATFORM  >", MATSYA_TFT_W / 2, cty + 16, 2);
+    }
+
+    // 7. Compact Hardware Readiness Card (honest live state)
+    const int16_t hy = 250 - oy;
+    if (hy < MATSYA_STRIP_H && hy + 36 > 0) {
+      _strip.fillRoundRect(10, hy, MATSYA_TFT_W - 20, 36, 4, ctaBg);
+      _strip.drawRoundRect(10, hy, MATSYA_TFT_W - 20, 36, 4, pal.border);
+      char l1[38], l2[38];
+      snprintf(l1, sizeof(l1), "GPS:%s  MAG:%s  SD:%s",
+               gps.valid ? "FIX" : "WAIT",
+               compass.sensorReady ? "OK" : "NO",
+               st.sdPresent ? "OK" : "OFF");
+      snprintf(l2, sizeof(l2), "%u Cells | %u PFZ | FW v%s",
+               (unsigned)gMarineStore.cellCount,
+               (unsigned)gMarineStore.pfzCount,
+               FIRMWARE_VERSION);
+      _strip.setTextDatum(MC_DATUM);
+      _strip.setTextColor(cyanCol, ctaBg);
+      _strip.drawString(l1, MATSYA_TFT_W / 2, hy + 11, 1);
+      _strip.setTextColor(subCol, ctaBg);
+      _strip.drawString(l2, MATSYA_TFT_W / 2, hy + 25, 1);
+    }
+  }
+
+  drawSoftKeyBar(oy, st, pal, "PRV:WTH", "NXT:OVW", "LCK:ENT", "PAG:NXT");
 }
 
 void MatsyaChartplotterUI::drawOverviewScreen(int16_t oy,

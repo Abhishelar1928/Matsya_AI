@@ -1,0 +1,131 @@
+\chapter{Results and Discussion}
+
+\section{Implementation Details}\label{sec:impl}
+All four pillars of MatsyaAI Maharashtra are implemented and operational in the repository:
+\begin{itemize}
+    \item \textbf{Web Platform and Public Website:} Built with React~19, TypeScript~6, and Vite~8, offering a minimalist Arabian Sea hero (\texttt{HomePage.tsx} with \texttt{UnderwaterFishCanvas}), a 9-section editorial website, bilingual English/Marathi UI, interactive Leaflet \texttt{MarineMap} with $97$ Phase~4 cells, INCOIS PFZ markers, GEBCO depth contours, ocean currents, SST/Chl-a rasters, and $k$-anonymous community aggregates.
+    \item \textbf{Offline Expedition Mode PWA:} Five-stage workflow (\textit{Plan $\rightarrow$ Download $\rightarrow$ At-Sea $\rightarrow$ Catch Log $\rightarrow$ Sync}) backed by Workbox precaching (\texttt{CacheFirst} PMTiles range requests), IndexedDB persistence, HTTPS dev-CA certificates for mobile GPS/Service Workers, and 12 shipped offline oceanographic GeoJSON/PNG layers.
+    \item \textbf{Community Intelligence Network:} Complete 8-table PostGIS schema, PBKDF2-SHA256 + HMAC-SHA256 Bearer auth, RBAC admin verification queue, private photograph isolation, IndexedDB offline submission queue, and an isolated 3-mode ML promotion gate.
+    \item \textbf{ESP32 Chartplotter Firmware (Milestones 0--10):} Dual-target PlatformIO build (\texttt{esp32\_chartplotter\_v2} and \texttt{esp32\_garmin\_classic}) upgraded to \texttt{huge\_app.csv} ($3.0$~MB app partition). Implements \textbf{9 primary screens}—booting into an animated \texttt{MATSYA AI} hero home page mirroring the frontend, plus a \textbf{Garmin Dark Mode} nautical chart featuring a 51-vertex Maharashtra coastline, 6 islands, Sahyadri ridge, shaded depth bands ($10/20/50/100$~m), dotted graticule, and see-through hatched fishing cells—alongside \textbf{5 modal overlays} (16-rule SafetyGate, NVS-persisted MOB via \texttt{PREV+NEXT $\ge 1.5$s}, HDOP-margin Anchor Watch, 16-slot Waypoints / 256-pt Track Recorder / Trip Computer / 9 Harbours, and 2-page System Diagnostics reporting unattached external buses honestly as \texttt{NOT CONNECTED}).
+\end{itemize}
+
+\subsection{Hardware Prototype and Live Implementation Snapshots}\label{sec:photo_placeholders}
+Figures~\ref{fig:photo_breadboard}--\ref{fig:photo_webapp} reserve dedicated placement slots for real hardware photographs and live browser screenshots. In Overleaf, upload your actual photo or screenshot into the \texttt{figures/} directory using the matching filename (leaving \texttt{RAITreport.cls} and all captions unchanged).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{photo_01_esp32_breadboard_setup.png}
+    \caption{Real Photo Placeholder: Complete DOIT ESP32 DEVKIT V1 breadboard setup showing 3.3~V rails, ST7789 TFT, NEO-6M GPS with ceramic patch antenna, MLX90393 compass, and four tactile buttons.}
+    \label{fig:photo_breadboard}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{photo_02_tft_home_screen.png}
+    \caption{Real Photo Placeholder: Powered 2.8-inch ST7789 display booting onto the animated \texttt{MATSYA AI} Home Page (\texttt{MSCR\_HOME}).}
+    \label{fig:photo_home}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{photo_03_tft_dark_nautical_map.png}
+    \caption{Real Photo Placeholder: 2.8-inch ST7789 display rendering the Dark Mode 51-vertex Maharashtra nautical chart (\texttt{MSCR\_MARINE\_CHART}) with bathymetry bands and hatched fishing zones.}
+    \label{fig:photo_map}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{photo_04_tft_nav_and_safety.png}
+    \caption{Real Photo Placeholder: 2.8-inch ST7789 display showing Compass Navigation HUD (\texttt{MSCR\_COMPASS\_NAV}), \texttt{SafetyGate}, or emergency MOB overlay.}
+    \label{fig:photo_nav_safety}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{photo_05_webapp_live_dashboard.png}
+    \caption{Real Photo Placeholder: Live MatsyaAI web platform dashboard (\texttt{https://localhost:5173/}) displaying Phase~4 fishing-activity predictions, Open-Meteo weather, and INCOIS PFZ markers.}
+    \label{fig:photo_webapp}
+\end{figure}
+
+\section{Testing Strategies}\label{sec:testing}
+Multi-layer automated and hardware verification ensured end-to-end reliability:
+\begin{enumerate}
+    \item \textbf{Temporal Leakage and Calibration Audits:} Automated verification confirmed Stage~1 purity (zero AIS features across 32 inputs), chronological 6-fold expanding-window OOF generation, and single-pass Platt calibration integrity (\texttt{diff = 0.0}).
+    \item \textbf{Backend Regression Suite (\texttt{pytest}):} Executed across \texttt{test\_marine\_bundle\_api.py}, \texttt{test\_phase4\_integration.py}, and \texttt{test\_prediction\_provenance.py}, yielding \textbf{34 passed, 0 failed} ($8$ deprecation/version warnings) in $79.65$~s.
+    \item \textbf{Frontend Unit Tests (\texttt{vitest}):} Dedicated suites verify Expedition geodesy, navigation engine, offline safety overrides, package integrity, batch sync, voyage recording, community workflows, and prediction interpretability.
+    \item \textbf{Firmware Builds and Physical Flashing:} Both PlatformIO targets compile cleanly with zero errors under \texttt{-std=gnu++11}, and \texttt{esp32\_chartplotter\_v2} was flashed and hash-verified onto a physical \texttt{ESP32-D0WD-V3} board over \texttt{COM3} at $921{,}600$ baud.
+\end{enumerate}
+
+\section{Result Analysis}\label{sec:results}
+
+\subsection{Phase 4 SpatioOcean Model Performance}
+Table~\ref{tab:p4_metrics} summarizes validation (2023) and unseen holdout test (2024) metrics, while Figure~\ref{fig:p4_cal} plots comparative bar metrics alongside the 7-bin post-Platt reliability curve.
+
+\begin{table}[!ht]
+    \centering
+    \caption{Phase 4 SpatioOcean Validation (2023) and Holdout Test (2024) Metrics}
+    \label{tab:p4_metrics}
+    \small
+    \begin{tabular}{|l|r|r|}
+        \hline
+        \textbf{Metric} & \textbf{Validation 2023 ($n=28{,}033$)} & \textbf{Holdout Test 2024 ($n=35{,}405$)} \\ \hline
+        Event Prevalence ($H > 1.0$~h) & $4.59\%$ ($1{,}288$ pos) & $6.11\%$ ($2{,}165$ pos) \\ \hline
+        ROC-AUC & $0.9160$ & \textbf{$0.9254$} \\ \hline
+        PR-AUC & $0.4302$ & \textbf{$0.5444$} \\ \hline
+        Precision ($\tau = 0.23$) & $0.4569$ & \textbf{$0.5072$} \\ \hline
+        Recall ($\tau = 0.23$) & $0.4689$ & \textbf{$0.5561$} \\ \hline
+        F1 Score ($\tau = 0.23$) & $0.4628$ & \textbf{$0.5305$} \\ \hline
+        Brier Score & $0.0329$ & \textbf{$0.0387$} \\ \hline
+        Expected Calibration Error (ECE) & $0.004245$ & \textbf{$0.006678$} \\ \hline
+        Confusion Matrix (TN / FP / FN / TP) & 26,027 / 718 / 684 / 604 & 32,070 / 1,170 / 961 / 1,204 \\ \hline
+        Precision@5 / @10 (All Days) & $27.54\%$ / $22.73\%$ & \textbf{$38.25\%$ / $30.66\%$} \\ \hline
+        Precision@5 / @10 (Active Days) & $39.41\%$ / $32.52\%$ & \textbf{$50.04\%$ / $40.11\%$} \\ \hline
+    \end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.98\textwidth]{fig_phase4_calibration_metrics.png}
+    \caption{Phase 4 performance across 2023 validation and 2024 holdout test sets (left) and 7-bin post-Platt reliability diagram (right).}
+    \label{fig:p4_cal}
+\end{figure}
+
+Compared against the uncalibrated Stage~1 ocean-only model (2023 validation ROC-AUC $0.8159$, PR-AUC $0.1496$, ECE $0.2734$), fusing habitat suitability with spatial-temporal dynamics cuts calibration error by roughly $64\times$ ($0.2734 \rightarrow 0.004245$) and raises PR-AUC nearly threefold.
+
+\subsection{Persistence Shift vs. Phase 3 Baseline}
+Figure~\ref{fig:pers_shift} quantifies how Phase~4 reduced over-reliance on raw self-cell AIS persistence from $95.26\%$ down to $78.86\%$ by incorporating spatial neighbor effort ($9.02\%$), direct ocean and bathymetry cues ($6.49\%$), and the Stage~1 habitat suitability score ($1.30\%$), lifting total non-AIS signal share from $4.74\%$ to $12.12\%$.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.88\textwidth]{fig_persistence_shift.png}
+    \caption{Feature-signal attribution shift from Phase 3 baseline to Phase 4 SpatioOcean Stage 2.}
+    \label{fig:pers_shift}
+\end{figure}
+
+\subsection{Spatial Coverage Across Maharashtra's Shelf}
+Figure~\ref{fig:maha_grid} plots all $97$ embedded Phase~4 grid cells ($0.25^{\circ}$), $18$ INCOIS PFZ reference markers, and $9$ Maharashtra landing centres directly from \texttt{firmware/src/phase4\_grid\_data.h}. Highest seasonal activity probabilities cluster along outer shelf edges off Ratnagiri, Vijaydurg, and Malvan (peak cell: $28.2\%$ at $17.375^{\circ}\text{N}, 72.375^{\circ}\text{E}$).
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.80\textwidth]{fig_maharashtra_grid_map.png}
+    \caption{Maharashtra shelf spatial distribution of 97 Phase 4 cells, 18 INCOIS PFZ markers, and 9 landing centres.}
+    \label{fig:maha_grid}
+\end{figure}
+
+\subsection{ESP32 Firmware Resource Utilization and Hardware Verification}
+Table~\ref{tab:esp32_mem} documents the verified PlatformIO build footprint and physical flash status.
+
+\begin{table}[!ht]
+    \centering
+    \caption{DOIT ESP32 DEVKIT V1 Build Footprint (\texttt{huge\_app.csv}) and Verification}
+    \label{tab:esp32_mem}
+    \small
+    \begin{tabular}{|l|c|r|r|l|}
+        \hline
+        \textbf{Target Environment} & \textbf{Status} & \textbf{Static RAM} & \textbf{Flash Used} & \textbf{Notes} \\ \hline
+        \texttt{esp32\_chartplotter\_v2} & SUCCESS & 67,992 B (20.7\%) & 1,262,905 B (40.1\%) & 9 screens, 5 overlays, flashed on \texttt{COM3} \\ \hline
+        \texttt{esp32\_garmin\_classic} & SUCCESS & 68,128 B (20.8\%) & 1,216,225 B (38.7\%) & 3-page landscape HUD target \\ \hline
+    \end{tabular}
+\end{table}
+
+Using a reusable $240\times160$ RGB565 strip sprite ($76.8$~KB heap) instead of a full-screen framebuffer kept RAM utilization comfortably under $21\%$, leaving generous headroom for Core-0 TLS synchronization and FreeRTOS stacks. Physical flashing over \texttt{COM3} transferred $1{,}269{,}488$~bytes with verified SHA digest and clean RTS reset. Live dev servers simultaneously passed HTTP/HTTPS checks: frontend on \texttt{https://localhost:5173/} (HTTPS~200) and backend on \texttt{http://localhost:8000} (HTTP~200, serving live Open-Meteo marine/wind forecasts and $80$ live INCOIS PFZ zones).

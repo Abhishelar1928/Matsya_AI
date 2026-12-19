@@ -1,0 +1,47 @@
+% prelude.tex — MatsyaAI Maharashtra Front Matter
+%   - titlepage, certificate, approval sheet, declaration, abstract, ToC, LoT, LoF
+
+\clearpage\pagenumbering{roman}
+
+% TITLE PAGE
+\title{MatsyaAI Maharashtra: AI-Assisted Marine Decision-Support, Offline Navigation, and Embedded ESP32 Chartplotter System}
+\author{[Name of Student 1] ([USN $-$ Roll No])\\ [Name of Student 2] ([USN $-$ Roll No])\\ [Name of Student 3] ([USN $-$ Roll No])\\ [Name of Student 4] ([USN $-$ Roll No])}
+\date{April 2027}
+
+\project
+\department{Department of Computer Engineering}
+
+\setguide{[Name of Project Guide]}
+\setprojectcoordinatorname{[Name of Division Coordinator]}
+
+\maketitle
+
+% CERTIFICATE & APPROVAL
+\certificate
+\makeapproval
+
+% DECLARATION
+\begin{declaration}
+\begin{center}
+\Large \bf {DECLARATION}
+\end{center}
+
+\noindent
+We declare that this written submission represents our ideas in our own words and does not involve plagiarism. We have adequately cited and referenced the original sources wherever others' ideas or words have been included. We also declare that we have adhered to all principles of academic honesty and integrity and have not misrepresented, fabricated, or falsified any idea, data, fact, or source in this submission. We understand that any violation of the above will be cause for disciplinary action against us by the Institute and can also evoke penal action from the sources which have thus not been properly cited or from whom proper permission has not been taken when needed.
+\end{declaration}
+
+% ABSTRACT
+\begin{abstract}
+Small-scale and coastal fishing vessels operating along Maharashtra's Arabian Sea shelf ($15.40^{\circ}\text{N}$--$20.25^{\circ}\text{N}$, $70.75^{\circ}\text{E}$--$74.45^{\circ}\text{E}$) face three tightly coupled operational challenges: high fuel expenditure during uncertain searches for fishing grounds, rapidly changing marine weather beyond mobile network coverage, and lack of affordable, offline-capable marine navigation hardware. \textbf{MatsyaAI Maharashtra} addresses these challenges through an integrated, safety-first platform combining causal spatiotemporal machine learning, geospatial backend services, an offline-capable Progressive Web Application (PWA), a privacy-preserving community reporting network, and a low-cost embedded \textbf{DOIT ESP32 DEVKIT V1} marine chartplotter.
+
+At the analytical core, \texttt{Phase4\_SpatioOcean\_v1} implements a two-stage \texttt{XGBClassifier} pipeline trained over five years of historical Global Fishing Watch (GFW) v3 AIS effort ($175{,}764$ panel records across $97$ grid cells at $0.25^{\circ}$ resolution) fused with sea surface temperature (SST), chlorophyll-a, ocean currents, and 30 arc-second bathymetry. Strict 6-fold expanding-window out-of-fold validation prevents temporal leakage. On the unseen full-year 2024 holdout test set ($n = 35{,}405$), the model achieves \textbf{ROC-AUC = 0.9254}, \textbf{PR-AUC = 0.5444}, \textbf{F1 = 0.5305}, \textbf{Brier Score = 0.0387}, and \textbf{ECE = 0.0067} after dual Platt calibration, reducing self-cell AIS persistence attribution from $95.26\%$ (Phase 3 baseline) to $78.86\%$ while raising non-AIS oceanographic and spatial signal share to $12.12\%$. Crucially, the model predicts \emph{next-day apparent fishing activity} ($>1.0$ fishing hours), never guaranteed catch or fish biomass. Maritime safety is governed independently by \textbf{SafetyGate} using authoritative warnings and marine weather thresholds.
+
+The software stack couples FastAPI, PostgreSQL~16 with PostGIS~3.4, and React~19 / Vite~8 with Workbox caching and an IndexedDB-backed Community Intelligence Network enforcing $k$-anonymity ($\ge 3$ verified reports from $\ge 2$ contributors per $0.25^{\circ}$ cell) and explicit zero-catch integrity. On the vessel side, custom dual-target C++11 PlatformIO firmware drives a 2.8-inch ST7789 SPI TFT ($240\times320$ via a $76.8$~KB two-strip framebuffer), NEO-6M GNSS, MLX90393 digital compass, optional microSD card, and four rugged tactile buttons within \textbf{20.7\% static RAM} and \textbf{40.1\% flash} (\texttt{huge\_app.csv}). Nine primary screens---including an animated hero home page and a Dark Mode 51-vertex nautical chart---plus five overlays provide Man Overboard (MOB) recovery, HDOP-aware Anchor Watch, 16-slot waypoints, 256-point track logging, a 16-rule SafetyGate, and non-blocking Core-0 Wi-Fi/TLS bundle synchronization (\texttt{/api/v1/marine\_bundle}).
+\end{abstract}
+
+% CONTENTS, TABLES, FIGURES
+\tableofcontents
+\listoftables
+\listoffigures
+
+\cleardoublepage\pagenumbering{arabic}

@@ -315,7 +315,6 @@ void setup() {
   gNav.begin();
   gMarineFeatures.begin(gSync.isSdReady(), gSettings.anchorRadiusM);
   refreshUiAlertFlags();
-  gChartUi.showToast("MatsyaAI v2.1", gSync.isSdReady() ? "SD & sensors ready" : "Offline embedded chart", MTOAST_INFO, 2200UL);
   gChartUi.render(gUiState, gBundle, gNav.gps(), gNav.compass(), computeActiveNavSolution(), gSyncProgress);
 #else
   gUi.begin();

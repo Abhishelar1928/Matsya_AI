@@ -1,0 +1,182 @@
+\chapter{Proposed System}
+
+MatsyaAI Maharashtra bridges satellite oceanography, calibrated machine learning, full-stack geospatial software, participatory community sensing, and embedded ESP32 navigation into a cohesive, offline-first system.
+
+\section{Problem Statement and Mathematical Formulation}\label{sec:formulation}
+Given a discrete spatial grid of $97$ coastal and offshore $0.25^{\circ} \times 0.25^{\circ}$ cells covering Maharashtra's Arabian Sea shelf ($c \in \{1,\dots,97\}$) and calendar day $t$, let $H_{c,t}$ denote the apparent fishing hours observed via GFW v3 AIS inside cell $c$. The binary prediction target for next-day apparent fishing activity is defined as:
+\begin{equation}\label{eq:target}
+    y_{c,t+1} = \mathbb{I}\!\left(H_{c,t+1} > 1.0\right)
+\end{equation}
+The system estimates the calibrated conditional probability $\hat{p}_{c,t+1} = P_{\text{cal}}(y_{c,t+1} = 1 \mid \mathbf{x}_{c,t}^{\text{ocean}}, \mathbf{x}_{c,t}^{\text{AIS}}, \mathbf{x}_{c,t}^{\text{nbr}}, \mathbf{x}_{c,t}^{\text{met}})$ strictly using causal inputs available at or before time $t$.
+
+\section{Proposed Methodology and Algorithms}\label{sec:methodology}
+
+\subsection{Two-Stage SpatioOcean Pipeline (\texttt{Phase4\_SpatioOcean\_v1})}
+Figure~\ref{fig:phase4_pipeline} illustrates the two-stage architecture designed to decouple pure oceanographic suitability from fleet-persistence dynamics:
+\begin{itemize}
+    \item \textbf{Stage 1 — Habitat Suitability (\texttt{XGBClassifier}, 32 features):} Trained exclusively on ocean thermal features (\texttt{sst}, \texttt{sst\_spatial\_gradient}), biological productivity (\texttt{chl\_a}, 3/7/14-day trailing means, anomaly), bathymetry (\texttt{depth\_m}, \texttt{seabed\_slope}), sea state, currents (\texttt{current\_convergence\_proxy}), geography, calendar harmonics, and explicit missingness indicators—with \emph{zero AIS inputs}. To eliminate leakage, Stage~1 training-period scores are produced via \textbf{6 expanding-window chronological out-of-fold (OOF) splits} (2020-01-15 to 2023-03-17).
+    \item \textbf{Stage 2 — Operational Activity (\texttt{XGBClassifier}, 50 features):} Fuses the out-of-fold \texttt{habitat\_suitability\_score} with 10 causal self-cell AIS lags (1d, 2d, 3d, 7d mean/max/std/pos-freq, 14d mean, regional total), 7 spatial neighbor features (1-ring and 2-ring fleet effort), marine weather, and oceanographic predictors.
+\end{itemize}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.98\textwidth]{fig_phase4_ml_pipeline.png}
+    \caption{Phase 4 SpatioOcean Two-Stage \texttt{XGBClassifier} and Dual Platt Calibration pipeline.}
+    \label{fig:phase4_pipeline}
+\end{figure}
+
+\subsection{Dual Platt Calibration}
+Raw Stage~2 log-odds $z$ are calibrated into trustworthy probabilities via Platt scaling~\cite{platt1999probabilistic}:
+\begin{equation}\label{eq:platt}
+    P_{\text{cal}}(y = 1 \mid z) = \frac{1}{1 + \exp\!\left(-(a \cdot z + b)\right)}
+\end{equation}
+Two distinct calibrators prevent distribution mismatch under upstream AIS latency:
+\begin{itemize}
+    \item \textbf{Daily Operational Calibrator:} $a = 1.000473$, $b = -2.447351$, decision threshold $\tau_{\text{daily}} = 0.23$.
+    \item \textbf{Seasonal Climatology Calibrator:} $a = 0.517074$, $b = -2.819718$, decision threshold $\tau_{\text{seasonal}} = 0.12$.
+\end{itemize}
+An automated double-calibration audit asserts single-pass execution (\texttt{live\_max\_abs\_diff\_vs\_single\_pass = 0.0}).
+
+\subsection{Navigation Geodesy and Current-Drift Compensation}
+Both the Expedition PWA and ESP32 firmware compute exact spherical distances and true bearings between vessel coordinates $(\phi_1, \lambda_1)$ and target $(\phi_2, \lambda_2)$ via the Haversine formulation:
+\begin{equation}\label{eq:haversine}
+    d = 2R \arcsin\!\left(\sqrt{\sin^{2}\!\left(\frac{\Delta\phi}{2}\right) + \cos\phi_1 \cos\phi_2 \sin^{2}\!\left(\frac{\Delta\lambda}{2}\right)}\right), \quad R = 6{,}371{,}000\text{ m}
+\end{equation}
+When live ocean-current set $(\theta_c, v_c)$ is present in the synced marine bundle, the navigation engine computes a drift-compensated steering heading $\theta_{\text{steer}}$ using the current-triangle crab angle $\alpha = \arcsin\!\left(\frac{v_c}{v_b} \sin(\theta_c - \theta_{\text{brg}})\right)$ clamped to $[-1, 1]$ and applies Maharashtra's configurable magnetic declination ($\delta \approx -0.5^{\circ}\text{W}$): $\theta_{\text{true}} = \theta_{\text{mag}} + \delta$.
+
+\subsection{Independent SafetyGate and Community Privacy Governance}
+\textbf{SafetyGate} evaluates marine weather limits, authoritative IMD/INCOIS advisories, GNSS staleness/HDOP, shoreline proximity, and protected areas strictly \emph{independently} of ML probability—never reporting \texttt{SAFE\_CONFIRMED} when authoritative warnings are absent or expired. In the Community Intelligence Network, public cell aggregates enforce $k$-anonymity~\cite{sweeney2002kanonymity} ($\ge 3$ verified reports from $\ge 2$ unique contributors per $0.25^{\circ}$ cell), preserve explicit zero-catch records ($\text{activity}=1, \text{CPUE}=0$), and unlock \texttt{COMMUNITY\_ENHANCED\_MODE} only after passing an isolated promotion gate ($\ge 50$ verified trips, $\ge 5$ contributors, $\ge 10$ sampled cells, zero blocking bias alerts, and lower holdout error across $\ge 2$ regions).
+
+\section{System Design}\label{sec:design}
+Figure~\ref{fig:sys_arch} presents the complete MatsyaAI end-to-end architecture spanning satellite ingestion, backend services, browser clients, and the dual-core ESP32 chartplotter.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.98\textwidth]{fig_system_architecture.png}
+    \caption{End-to-end MatsyaAI Maharashtra software, cloud/local API, PWA, and ESP32 hardware architecture.}
+    \label{fig:sys_arch}
+\end{figure}
+
+\subsection{Database Schema and Spatial Design (PostgreSQL 16 + PostGIS 3.4)}
+Core relational and spatial tables (managed via Alembic migrations, including \texttt{e7a1c0ffee01}, \texttt{a9c4e2f1b801}, and \texttt{b1d5f3a2c902}) store:
+\begin{itemize}
+    \item \textbf{Expedition Tables:} \texttt{expeditions}, \texttt{expedition\_track\_points}, \texttt{catch\_records}, and \texttt{field\_observations} using idempotent \texttt{INSERT ... ON CONFLICT (client\_uuid) DO NOTHING}.
+    \item \textbf{Community Tables (8 tables):} \texttt{community\_users} (\texttt{PBKDF2-SHA256} hashes, consent flags), \texttt{fish\_species} ($16$ seeded Maharashtra commercial species), \texttt{fishing\_trips} (PostGIS \texttt{Geometry(POINT, 4326)}, unique \texttt{client\_submission\_id}), \texttt{fishing\_catches}, \texttt{trip\_observations}, \texttt{trip\_media} (private storage outside public web root), \texttt{contribution\_history} (duplicate-proof non-quantity points), and \texttt{data\_verification\_logs} (immutable reviewer audit snapshots).
+\end{itemize}
+
+\subsection{Unified Hardware Sync Contract (\texttt{/api/v1/marine\_bundle} v2.0)}
+Both FastAPI (\texttt{backend/app/api/v1/marine.py}) and the Node dev server (\texttt{scripts/dev-server/local\_api\_server.js}) expose \texttt{GET /api/v1/marine\_bundle} returning \texttt{schema\_version: "2.0"} with \texttt{provenance}, \texttt{conditions} (live boolean flags, wave/period/wind/SST/current, 5 coastal districts, safety advisory), up to $97$ packed \texttt{cells}, up to $32$ \texttt{pfz} markers, and $6$ backward-compatible \texttt{spots}. Unavailable feeds return \texttt{false}/\texttt{UNAVAILABLE} rather than fabricated numbers.
+
+\subsection{Embedded ESP32 Dual-Core Chartplotter Design}
+Figure~\ref{fig:esp32_hw} illustrates the DOIT ESP32 DEVKIT V1 bus topology. Core~1 runs non-blocking GNSS parsing, MLX90393 heading fusion, 16-rule SafetyGate evaluation, MarineFeatures state tracking, and two-strip RGB565 sprite rendering ($240\times160 = 76.8$~KB heap reused over two passes to avoid a $153.6$~KB full-screen allocation). Core~0 runs a FreeRTOS background Wi-Fi/TLS sync worker that validates schema and Maharashtra bounds ($14.5^{\circ}\text{N}$--$21.5^{\circ}\text{N}$, $70.0^{\circ}\text{E}$--$75.5^{\circ}\text{E}$), verifies \texttt{/marine\_data.tmp} byte length and leading \texttt{\{} before atomic rename to \texttt{/marine\_data.json}, and unconditionally invokes \texttt{WiFi.mode(WIFI\_OFF)} via an RAII guard.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.96\textwidth]{fig_esp32_hardware_wiring.png}
+    \caption{DOIT ESP32 DEVKIT V1 bus topology, dual-core task split, and verified 3.3~V pin mapping.}
+    \label{fig:esp32_hw}
+\end{figure}
+
+\subsubsection{Breadboard Power Rails, Boot-Strapping, and Antenna Layout}
+All external peripherals share dedicated breadboard \textbf{3.3~V (\texttt{+})} and \textbf{GND (\texttt{--})} rails supplied directly from the ESP32 \texttt{3V3} and \texttt{GND} pins; the 5~V \texttt{VIN} pin is strictly avoided to protect 3.3~V logic inputs. Two ESP32 boot-strapping pins are used by the ST7789 display—\texttt{GPIO~2} (\texttt{DC}) and \texttt{GPIO~15} (\texttt{CS}); if flashing stalls during serial bootloader entry, holding the onboard \texttt{BOOT} button or temporarily disconnecting \texttt{D2} restores reliable upload. The u-blox NEO-6M board connects via a miniature gold U.FL coaxial plug to an active ceramic patch antenna oriented flat toward open sky/window away from metallic interference. On displays fitted with a full-size SD cage, a passive microSD-to-SD adapter accommodates an 8~GB FAT32 microSD card; touchscreen pins (\texttt{T\_CLK}, \texttt{T\_CS}, \texttt{T\_DIN}, \texttt{T\_DO}, \texttt{T\_IRQ}) are left unused (\texttt{-DTOUCH\_CS=-1}) so wet-hand operation relies exclusively on tactile switches.
+
+\subsubsection{Shared VSPI Arbitration, Partition Layout, and NVS Persistence}
+Display writes (\texttt{TFT\_CS = GPIO~15}, $27$~MHz SPI clock, $16$~MHz read) and optional microSD operations (\texttt{SD\_CS = GPIO~5}, conservative $4$~MHz clock for breadboard signal integrity) share the ESP32 VSPI bus (\texttt{MOSI = 23}, \texttt{MISO = 19}, \texttt{SCK = 18}) strictly protected by a FreeRTOS recursive mutex (\texttt{SpiBusGuard}) that releases chip-select lines deterministically on scope exit. Moving the PlatformIO partition table from \texttt{default.csv} ($92.7\%$ flash pressure) to \texttt{huge\_app.csv} ($3{,}145{,}728$~B app partition) freed approximately $1.9$~MB of flash headroom. Persistent state spans four dedicated ESP32 Non-Volatile Storage (NVS) namespaces: \texttt{matsya\_cfg} (theme, units, 8 map layers, declination, weather thresholds, Wi-Fi/sync credentials), \texttt{matsya\_mlx} (hard-iron magnetometer offsets), \texttt{matsya\_mob} (emergency Man Overboard coordinates surviving power cycles), and \texttt{matsya\_wpt} (16 saved waypoints, mirrored to \texttt{/waypoints.csv} when SD is mounted).
+
+\subsubsection{GNSS and MLX90393 Sensor Fusion Pipeline}
+\texttt{NavEngine} polls the NEO-6M receiver continuously on hardware \texttt{UART2} ($9600$~bps, \texttt{RX2 = GPIO~16}, \texttt{TX2 = GPIO~17}), exposing latitude, longitude, satellite count, HDOP, altitude, fix age (\texttt{ageMs}), UTC time, and IST ($\text{UTC}+05{:}30$). A two-sample glitch filter rejects physically implausible position teleports ($>250$~m in $\le 2.5$~s), while HDOP above the configurable threshold ($3.5$) raises accuracy warnings. The SmartElex MLX90393 3-axis magnetometer is auto-probed across I2C addresses \texttt{0x0C}--\texttt{0x1B} on \texttt{SDA = 21 / SCL = 22}, calibrated via a 10-second figure-8 routine, smoothed with circular vector averaging, adjusted by configurable Maharashtra declination ($\delta = -0.5^{\circ}\text{W}$), and backed up automatically by GPS Course Over Ground (COG) when moving at $\ge 1.5$~knots.
+
+\begin{table}[!ht]
+    \centering
+    \caption{Four-Button Debounced Gesture and Timing Matrix (\texttt{INPUT\_PULLUP}, Active LOW)}
+    \label{tab:btn_matrix}
+    \small
+    \begin{tabular}{|p{2.3cm}|p{3.4cm}|p{4.0cm}|p{3.5cm}|}
+        \hline
+        \textbf{Button (GPIO)} & \textbf{Short Press} & \textbf{Long Press / Hold} & \textbf{Special Gesture} \\ \hline
+        \texttt{PREV} (32) & Previous item / cell / map up & $0.9$~s: Return-to-Boat, Safety Alerts, Delete WPT & \texttt{PREV+NEXT} ($\ge 1.5$~s): \textbf{Emergency MOB} \\ \hline
+        \texttt{NEXT} (33) & Next item / cell / map down & $0.9$~s: Pan mode, Filter cycle, Tools, Anchor, Ack All & \texttt{PREV+NEXT} ($\ge 1.5$~s): \textbf{Emergency MOB} \\ \hline
+        \texttt{LOCK} (25) & Enter / Lock / Toggle / Arm / Ack & $2.5$~s: \textbf{MLX90393 Calibration} (10~s figure-8) & Debounce window: $35$~ms \\ \hline
+        \texttt{PAGE} (26) & Next screen / Close active overlay & $3.0$~s: \textbf{Harbour Wi-Fi Sync} (Core 0) & Double-tap ($<380$~ms): \texttt{DAY}/\texttt{NIGHT}/\texttt{RED} \\ \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+    \centering
+    \caption{ESP32 Chartplotter Screens (9 Primary) and Modal Overlays (5)}
+    \label{tab:esp_screens}
+    \small
+    \begin{tabular}{|p{3.8cm}|p{9.7cm}|}
+        \hline
+        \textbf{Screen / Overlay Identifier} & \textbf{Displayed Content and Operational Role} \\ \hline
+        \texttt{MSCR\_HOME} (Boot Default) & Deep-ocean animated hero (\texttt{MATSYA AI}), fish/waves, emblem, \textit{ENTER PLATFORM} CTA, live \texttt{GPS/MAG/SD} readiness bar. \\ \hline
+        \texttt{MSCR\_OVERVIEW} & Independent SafetyGate banner, $2\times2$ dynamic KPIs (\texttt{HIGH CELLS}, \texttt{PFZ}, \texttt{WAVE}, \texttt{STATE}), and 5 district cards. \\ \hline
+        \texttt{MSCR\_MARINE\_CHART} & Dark Mode 51-vertex Maharashtra coastline, 6 islands, Sahyadri ridge, shaded $10/20/50/100$~m bands, dotted graticule, hatched fishing cells, PFZ, track, waypoints, Anchor ring, MOB marker, boat chevron. \\ \hline
+        \texttt{MSCR\_HOTSPOTS} & All 97 ranked cells with 7 filter/sort modes (\texttt{ALL}, \texttt{HIGH}, $\le 5/10/25$~km, \texttt{HAB}, \texttt{NEAR}) and Decision Assistant card. \\ \hline
+        \texttt{MSCR\_COMPASS\_NAV} & Rotating compass rose, True/Mag heading, SAT/HDOP/IST/UTC, drift crab vector, arrival toast ($250$~m), priority routing (MOB $\rightarrow$ WPT $\rightarrow$ Cell). \\ \hline
+        \texttt{MSCR\_SEA\_CONDITIONS} & Summary banner + 6 cards (SST, Current, Wave/Period, Wind, Tide/Sun, Window/Advisory); honest \texttt{UNAVAILABLE}/\texttt{STALE} flags. \\ \hline
+        \texttt{MSCR\_HARBOUR\_SYNC} & Core-0 TLS/HTTP progress bar, schema v2.0 status, bytes received, atomic SD cache state, auto \texttt{WIFI\_OFF}. \\ \hline
+        \texttt{MSCR\_COMPASS\_CAL} & 10-second figure-8 MLX90393 calibration progress bar, raw X/Y/Z counts, NVS save. \\ \hline
+        \texttt{MSCR\_DISPLAY\_SYS} & Scrollable 20-item menu: 8 layers, theme, units, declination, auto-sync, wave limit, 4 overlay launchers, QA Fault Preview, Trigger MOB. \\ \hline
+        \texttt{MOVL\_SAFETY} & Active SafetyGate rules, coast distance, acknowledge actions, and 16-entry ring buffer history. \\ \hline
+        \texttt{MOVL\_MOB} & Red emergency rescue readout (NVS coords, UTC time, live range, bearing, steer cue). \\ \hline
+        \texttt{MOVL\_ANCHOR} & Arms on valid GPS fix, HDOP margin ($4$--$25$~m), $\pm 10$~m radius tuning, drift bar, critical drag alarm. \\ \hline
+        \texttt{MOVL\_MARINE\_TOOLS} & 3 tabs: 16 Waypoints (NVS+\texttt{.csv}), Trip Computer + 256-pt Track (\texttt{/tracks/trip\_latest.csv}), and 9 Landing Centres. \\ \hline
+        \texttt{MOVL\_DIAGNOSTICS} & \texttt{1/2 SYS}: FW, GNSS chars/HDOP, MLX addr/XYZ, SD/Wi-Fi, heap/flash, uptime. \texttt{2/2 EXT}: 4 \texttt{NOT CONNECTED} buses + pin map. \\ \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+    \centering
+    \caption{Independent Embedded \texttt{SafetyGate} Matrix (16 Codes) and External Bus Status}
+    \label{tab:safety_matrix}
+    \small
+    \begin{tabular}{|p{3.9cm}|p{1.9cm}|p{7.7cm}|}
+        \hline
+        \textbf{Rule / Expansion Bus} & \textbf{Level / State} & \textbf{Trigger Condition or Interface Note} \\ \hline
+        \texttt{SGC\_MOB\_ACTIVE} / \texttt{ANCHOR\_DRAG} & \texttt{CRITICAL} & Emergency MOB active or anchor drift $>$ \texttt{radiusM + hdopMarginM}. \\ \hline
+        \texttt{SGC\_HIGH\_WAVE} / \texttt{HIGH\_WIND} & \texttt{WARN}/\texttt{CRIT} & Exceeds configurable wave ($2.2$~m) or wind ($22$~kt) limits; \texttt{CRIT} at $+0.7$~m / $+8$~kt. \\ \hline
+        \texttt{SGC\_OFFICIAL\_WARN} & \texttt{WARN}/\texttt{CRIT} & Authoritative IMD/INCOIS advisory (\texttt{SEVERE}/\texttt{CYCLONE} escalates to \texttt{CRIT}). \\ \hline
+        \texttt{SGC\_SHORE\_PROX} / \texttt{MPA\_ZONE} & \texttt{WARN}/\texttt{CRIT} & $<300$~m from coast ($<150$~m \texttt{CRIT}), target onshore, or inside Malvan / Thane / Vengurla / Angria zones. \\ \hline
+        \texttt{SGC\_GPS\_LOST} / \texttt{STALE} / \texttt{HDOP} & \texttt{WARNING} & Missing fix, fix age $>5$~s, or HDOP $>3.5$; \texttt{SGC\_GPS\_JUMP} (\texttt{INFO}) logs rejected $>250$~m glitches. \\ \hline
+        \texttt{SGC\_COMPASS} / \texttt{SD} / \texttt{SYNC} & \texttt{WARN}/\texttt{INFO} & Missing MLX90393 (\texttt{WARN}), uncalibrated compass, absent SD, or stale fallback bundle (\texttt{INFO}). \\ \hline
+        Depth Sounder / AIS (\texttt{NMEA0183}) & \texttt{NOT CONN.} & Declared in \texttt{ext\_interfaces.h}; \texttt{UART1} unassigned on bench prototype. \\ \hline
+        Barometer / Alarm Buzzer & \texttt{NOT CONN.} & Declared in \texttt{ext\_interfaces.h}; \texttt{I2C 0x76/0x77} \& PWM GPIO unassigned. \\ \hline
+    \end{tabular}
+\end{table}
+
+\section{Details of Hardware and Software Requirements}\label{sec:requirements}
+
+\begin{table}[!ht]
+    \centering
+    \caption{Verified ESP32 Chartplotter Hardware Requirements (Strictly 3.3~V Logic)}
+    \label{tab:hw_req}
+    \small
+    \begin{tabular}{|p{3.4cm}|p{3.6cm}|p{3.6cm}|p{2.9cm}|}
+        \hline
+        \textbf{Component} & \textbf{Model / Spec} & \textbf{ESP32 GPIO Interface} & \textbf{Function} \\ \hline
+        Microcontroller & DOIT ESP32 DEVKIT V1 (\texttt{ESP32-D0WD-V3}) & Dual-core 240~MHz, 320~KB RAM, 4~MB Flash & Main compute, NVS, Wi-Fi/TLS sync \\ \hline
+        TFT Display & 2.8" ST7789 SPI ($240\times320$) & VSPI: MOSI 23, MISO 19, SCK 18, CS 15, DC 2, RST 4 & 9-screen Dark Mode nautical UI \\ \hline
+        MicroSD (Opt.) & 8~GB FAT32 + SD adapter & Shared VSPI, \texttt{SD\_CS = 5} (4~MHz) & Cached bundle, CSV track/waypoints \\ \hline
+        GNSS Receiver & u-blox NEO-6M GY-GPS6MV2 & UART2: RX2 16, TX2 17 (9600 bps) & Position, SOG, COG, UTC/IST, HDOP \\ \hline
+        Digital Compass & SmartElex MLX90393 & I2C: SDA 21, SCL 22 (auto-probe) & 3-axis heading, NVS figure-8 cal \\ \hline
+        Push Buttons & $4\times$ Tactile Switches & PREV 32, NEXT 33, LOCK 25, PAGE 26 & Rugged menu, pan, sync, MOB combo \\ \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+    \centering
+    \caption{Software Stack and Tooling Requirements}
+    \label{tab:sw_req}
+    \small
+    \begin{tabular}{|p{3.2cm}|p{4.3cm}|p{6.0cm}|}
+        \hline
+        \textbf{Layer} & \textbf{Primary Technologies} & \textbf{Role in MatsyaAI} \\ \hline
+        Backend API & Python 3.10+, FastAPI, Uvicorn, SQLAlchemy, Alembic & Async REST API, migrations, RBAC auth, marine bundle \\ \hline
+        Database & PostgreSQL 16 + PostGIS 3.4 & Spatial geometry storage, $k$-anonymous queries \\ \hline
+        Machine Learning & XGBoost, scikit-learn, joblib, NumPy, pandas & Two-stage SpatioOcean training, Platt calibration, audits \\ \hline
+        Web \& PWA & React 19.2, TypeScript 6, Vite 8.2, Leaflet 1.9, Protomaps, Workbox, \texttt{idb} & Dashboard, editorial site, offline Expedition \& Community \\ \hline
+        Embedded Firmware & PlatformIO, Arduino ESP32 core, \texttt{TFT\_eSPI}, \texttt{TinyGPSPlus}, \texttt{Adafruit\_MLX90393}, \texttt{ArduinoJson} & Dual-target C++11 chartplotter firmware (\texttt{huge\_app.csv}) \\ \hline
+        Deployment & Docker Compose, Nginx 1.27 Alpine, TLS 1.2/1.3 & Reverse proxy, HSTS, rate limiting, media isolation \\ \hline
+    \end{tabular}
+\end{table}

@@ -1,0 +1,47 @@
+\chapter{Literature Survey}
+
+The design of MatsyaAI Maharashtra draws from four intersecting domains: satellite-derived Potential Fishing Zone (PFZ) advisories, large-scale AIS vessel-effort analytics, calibrated machine learning for imbalanced spatiotemporal prediction, and low-power embedded marine navigation.
+
+\section{Survey of Existing Systems}\label{sec:survey}
+
+\subsection{INCOIS Potential Fishing Zone (PFZ) Advisories}
+The Indian National Centre for Ocean Information Services (INCOIS) issues official PFZ advisories leveraging satellite sea surface temperature (SST) thermal fronts and chlorophyll-a gradients~\cite{nayak2003pfz,solanki2005incois,incois2024}. Cost-benefit evaluations demonstrate that targeting chlorophyll-SST convergence zones measurably reduces vessel search time and fuel usage. However, cloud cover during the Indian southwest monsoon heavily occludes optical ocean-colour sensors, and advisories are typically published as static text bulletins or web maps that require cellular data to consult offshore.
+
+\subsection{Global Fishing Watch (GFW) AIS Fishing Effort}
+Kroodsma et al.~\cite{kroodsma2018tracking} introduced global vessel-level fishing-effort mapping from Automatic Identification System (AIS) broadcasts using machine learning classifiers to separate transit from active fishing. GFW provides open historical daily effort rasters ideal for scientific modeling, though two operational gaps persist for Indian coastal fisheries: (i) multi-day to multi-month publication latency prevents real-time operational forecasting directly from live GFW feeds, and (ii) small-scale artisanal boats rarely carry AIS transponders, leaving nearshore effort systematically underrepresented.
+
+\subsection{Marine Weather Services and Bathymetric Datasets}
+Modern marine weather APIs such as Open-Meteo~\cite{openmeteo2024} expose hourly significant wave height, wave period, swell, and 10~m wind grids suitable for automated coastal hazard evaluation. Bathymetric context is provided globally by GEBCO gridded depth products~\cite{gebco2024}, enabling shelf-break slope calculation and contour rendering. On their own, however, raw meteorological endpoints do not fuse with fishing-zone intelligence or persist on affordable offline boat hardware.
+
+\subsection{Gradient Boosted Trees and Probability Calibration}
+Tree-boosting frameworks such as XGBoost~\cite{chen2016xgboost} excel on heterogeneous tabular datasets featuring missingness indicators, nonlinear interactions, and mixed temporal-spatial lags. When applied to time-series forecasting, Bergmeir and Ben{\'i}tez~\cite{bergmeir2012crossval} emphasize respecting chronological ordering to prevent autocorrelation leakage. Under severe class imbalance (where active fishing cells constitute only $4\%$--$6\%$ of cell-days), Saito and Rehmsmeier~\cite{saito2015precisionrecall} show that Precision-Recall Area Under the Curve (PR-AUC) is substantially more informative than ROC-AUC alone. Furthermore, raw classifier outputs are frequently miscalibrated; Platt scaling~\cite{platt1999probabilistic} and Expected Calibration Error (ECE) evaluation~\cite{guo2017calibration} transform logits into trustworthy probabilities.
+
+\subsection{Commercial Marine Chartplotters and Privacy-Preserving Crowdsourcing}
+Commercial chartplotters (e.g., Garmin and Simrad units) deliver sunlight-readable dark nautical charts, Man Overboard (MOB) buttons, and anchor alarms, yet carry high purchase costs and closed ecosystems that lack region-specific Indian PFZ integration or academic ML forecasts. Meanwhile, participatory fisheries apps raise privacy and data-poisoning risks when exposing individual catch GPS tracks; Sweeney's $k$-anonymity principle~\cite{sweeney2002kanonymity} provides a rigorous mechanism to publish only cell-level aggregates supported by multiple independent contributors.
+
+Table~\ref{tab:lit_comparison} compares existing marine systems against MatsyaAI Maharashtra across key operational criteria.
+
+\begin{table}[!ht]
+    \centering
+    \caption{Comparative Analysis of Existing Marine Advisory and Navigation Systems}
+    \label{tab:lit_comparison}
+    \small
+    \begin{tabular}{|p{3.0cm}|p{2.2cm}|p{1.9cm}|p{2.0cm}|p{2.2cm}|p{2.0cm}|}
+        \hline
+        \textbf{System / Work} & \textbf{Fishing Forecast} & \textbf{Offline Sea Use} & \textbf{Independent SafetyGate} & \textbf{Artisanal Privacy ($k$-Anon.)} & \textbf{Low-Cost Hardware} \\ \hline
+        INCOIS PFZ~\cite{nayak2003pfz,incois2024} & Thermal / Chl-a fronts & Partial (PDF/SMS) & Separate bulletins & N/A & No \\ \hline
+        GFW Effort~\cite{kroodsma2018tracking} & Historical AIS analysis & No (Cloud API) & No & Public rasters & No \\ \hline
+        Open-Meteo Marine~\cite{openmeteo2024} & None & No (Online) & Raw metrics only & N/A & No \\ \hline
+        Commercial Plotters & Sonar / Paid maps & Yes & Basic depth/GPS & N/A & No (High cost) \\ \hline
+        \textbf{MatsyaAI (Proposed)} & \textbf{2-Stage SpatioOcean + PFZ} & \textbf{Yes (PWA + ESP32 SD/NVS)} & \textbf{Yes (16-Rule Gate)} & \textbf{Yes ($\ge 3$ rpts, $\ge 2$ users)} & \textbf{Yes (ESP32 Build)} \\ \hline
+    \end{tabular}
+\end{table}
+
+\section{Limitations of Existing Systems and Research Gaps}\label{sec:gaps}
+Synthesizing the reviewed literature reveals four clear research and engineering gaps addressed by MatsyaAI:
+\begin{enumerate}
+    \item \textbf{Over-Reliance on Self-Cell AIS Persistence:} Naive time-series models trained on AIS effort rely predominantly on yesterday's activity in the same cell ($>95\%$ attribution in single-stage baselines), reducing responsiveness to oceanographic cues such as SST fronts, chlorophyll blooms, and shelf-break slope.
+    \item \textbf{Calibration Drift Under Feed Latency:} Applying a daily-forecast calibrator to historical seasonal climatology causes probability miscalibration or accidental double-calibration suppression.
+    \item \textbf{Missing Offline End-to-End Integration:} Existing academic models terminate in Jupyter notebooks rather than reaching a fisherman's deck through offline-first PWAs and microcontroller chartplotters synchronized atomically at harbour.
+    \item \textbf{Lack of Ethical Participatory Feedback:} Crowdsourced fisheries platforms rarely separate small-scale trip verification, zero-catch recording, and $k$-anonymous public mapping from live production model weights.
+\end{enumerate}

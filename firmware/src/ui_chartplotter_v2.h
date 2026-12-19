@@ -31,15 +31,16 @@ enum MatsyaTheme : uint8_t {
 };
 
 enum MatsyaScreen : uint8_t {
-  MSCR_OVERVIEW       = 0, // Frontend Overview (Safety badge, 2x2 KPIs, District wave list)
-  MSCR_MARINE_CHART   = 1, // Frontend MarineMap (97 Phase 4 0.25 deg grid cells + PFZ + Landing + GEBCO + MPA)
-  MSCR_HOTSPOTS       = 2, // Frontend FishingZones (Ranked Phase 4 high-activity cells & CellDetail)
-  MSCR_COMPASS_NAV    = 3, // Frontend At-Sea HUD & CompassRose (drift-compensated steering)
-  MSCR_SEA_CONDITIONS = 4, // Frontend Weather & Safety Conditions
-  MSCR_HARBOUR_SYNC   = 5, // Frontend FreshnessHUD + ESP32 Harbour Wi-Fi Sync
-  MSCR_COMPASS_CAL    = 6, // MLX90393 I2C Figure-8 Calibration
-  MSCR_DISPLAY_SYS    = 7, // Map Layer Toggles + Theme + Units + ESP32 Telemetry
-  MSCR_COUNT          = 8
+  MSCR_HOME           = 0, // MatsyaAI Animated Hero Homepage (matches frontend/src/pages/HomePage.tsx)
+  MSCR_OVERVIEW       = 1, // Frontend Overview (Safety badge, 2x2 KPIs, District wave list)
+  MSCR_MARINE_CHART   = 2, // Frontend MarineMap (97 Phase 4 0.25 deg grid cells + PFZ + Landing + GEBCO + MPA)
+  MSCR_HOTSPOTS       = 3, // Frontend FishingZones (Ranked Phase 4 high-activity cells & CellDetail)
+  MSCR_COMPASS_NAV    = 4, // Frontend At-Sea HUD & CompassRose (drift-compensated steering)
+  MSCR_SEA_CONDITIONS = 5, // Frontend Weather & Safety Conditions
+  MSCR_HARBOUR_SYNC   = 6, // Frontend FreshnessHUD + ESP32 Harbour Wi-Fi Sync
+  MSCR_COMPASS_CAL    = 7, // MLX90393 I2C Figure-8 Calibration
+  MSCR_DISPLAY_SYS    = 8, // Map Layer Toggles + Theme + Units + ESP32 Telemetry
+  MSCR_COUNT          = 9
 };
 
 enum MatsyaUiAlert : uint8_t {
@@ -224,6 +225,12 @@ private:
                   const char* pageName,
                   const char* badgeText,
                   uint16_t badgeCol);
+
+  void drawHomeScreen(int16_t oy,
+                      const MatsyaUiState& st,
+                      const MatsyaPalette& pal,
+                      const GpsFix& gps,
+                      const CompassState& compass);
 
   void drawOverviewScreen(int16_t oy,
                           const MatsyaUiState& st,

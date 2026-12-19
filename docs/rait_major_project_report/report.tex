@@ -1,0 +1,124 @@
+% report.tex — MatsyaAI Maharashtra
+% Ramrao Adik Institute of Technology (RAIT), D. Y. Patil Deemed to be University
+% Department of Computer Engineering — B.E. Major Project Report (EVEN 2026-27)
+
+\documentclass{RAITreport}
+
+%=====================================================================
+% PACKAGES
+%=====================================================================
+\usepackage{times}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{./}{./figures/}}
+
+%=====================================================================
+% THEOREM-LIKE ENVIRONMENTS
+%=====================================================================
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{assertion}[theorem]{Assertion}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{figger}[theorem]{Figure}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+
+%=====================================================================
+% DOCUMENT BODY
+%=====================================================================
+\begin{document}
+
+% Front matter: title page, certificate, approval, declaration, abstract, ToC, LoT, LoF
+\include{prelude}
+
+% Core Technical Chapters (lowercase filenames match Overleaf/Linux case sensitivity)
+\include{chap1}
+\include{chap2}
+\include{chap3}
+\include{chap4}
+\include{chap5}
+
+%=====================================================================
+% REFERENCES
+%=====================================================================
+\cleardoublepage
+\addcontentsline{toc}{chapter}{References}
+\renewcommand{\bibname}{References}\thispagestyle{plain}
+\bibliographystyle{ieeetr}
+\bibliography{san}
+
+%=====================================================================
+% APPENDICES
+%=====================================================================
+\newpage
+\begin{center}
+    \vspace*{9cm}
+    {\huge \bfseries Appendices}
+\end{center}
+
+\let\cleardoublepage\clearpage
+\appendix
+
+\chapter{Weekly Progress Report}
+\thispagestyle{plain}
+Table~\ref{tab:weekly_progress} summarizes the phased engineering progress of the MatsyaAI Maharashtra project across machine learning, geospatial backend services, Progressive Web Application (PWA) development, community verification workflows, and embedded ESP32 chartplotter hardware implementation.
+
+\begin{table}[!ht]
+    \centering
+    \caption{Project Development Milestones and Progress Log}
+    \label{tab:weekly_progress}
+    \small
+    \begin{tabular}{|p{2.2cm}|p{3.6cm}|p{6.6cm}|p{1.6cm}|}
+        \hline
+        \textbf{Phase} & \textbf{Module} & \textbf{Key Deliverables Completed} & \textbf{Status} \\ \hline
+        Phase 1 & Data Acquisition \& Audit & Collected GFW v3 AIS archives (2020--2024), 30 arc-sec bathymetry, SST/Chl-a ocean layers, Open-Meteo marine weather, and INCOIS PFZ advisories. & Done \\ \hline
+        Phase 2 & Baseline ML \& SafetyGate & Trained Phase 3 XGBoost baseline; designed decoupled SafetyGate independent of ML probability outputs. & Done \\ \hline
+        Phase 3 & Offline Expedition PWA & Implemented Workbox Service Worker caching, IndexedDB voyage storage, geodesy engine, and 12 offline GeoJSON/PNG ocean layers. & Done \\ \hline
+        Phase 4 & SpatioOcean Two-Stage ML & Built 32-feature Habitat + 50-feature Operational XGBoost pipeline, 6-fold expanding-window OOF, dual Platt calibration, and probability audit suite. & Done \\ \hline
+        Phase 5 & Community Network & Added 8-table PostGIS schema, PBKDF2/HMAC auth, RBAC admin verification, k-anonymity aggregates, bilingual EN/MR wizard, and ML promotion gate. & Done \\ \hline
+        Phase 6 & ESP32 Chartplotter (M0--M10) & Built dual-target PlatformIO firmware (\texttt{huge\_app.csv}), \texttt{SafetyGate} (16 rules), MOB, Anchor Watch, Waypoints, Track Recorder, Dark nautical chart, and animated Home Page; flashed on \texttt{COM3}. & Done \\ \hline
+        Phase 7 & Verification \& Documentation & Executed 34-case pytest regression suite, dual-target ESP32 builds, GitHub synchronization, and technical report preparation. & Done \\ \hline
+    \end{tabular}
+\end{table}
+
+\chapter{Plagiarism Report}
+\thispagestyle{plain}
+Attach the official Institute plagiarism-check report PDF here prior to final binding using the \texttt{pdfpages} package (e.g., \texttt{\textbackslash includepdf[pages=-,width=\textbackslash textwidth]\{plagiarism\_report.pdf\}}).
+
+\vspace{1.2cm}
+\begin{center}
+    \fbox{\parbox{0.82\textwidth}{\centering \vspace{2.5cm} [Insert Official Plagiarism Check Summary Page Here] \vspace{2.5cm}}}
+\end{center}
+
+\chapter{Publication Details / Copyright / Project Competitions}
+\thispagestyle{plain}
+Record accepted conference/journal papers, copyright filings, or hackathon/competition certificates associated with MatsyaAI Maharashtra below:
+\begin{enumerate}
+    \item \textit{[Author Names], ``MatsyaAI: Spatio-Oceanographic Fishing Activity Forecasting with Offline Marine Navigation and Embedded ESP32 Chartplotter,'' [Conference/Journal Name], [Month Year]. [Status: Under Preparation / Submitted / Published]}
+\end{enumerate}
+
+%=====================================================================
+% ACKNOWLEDGMENT
+%=====================================================================
+\begin{acknowledgments}\thispagestyle{plain}
+\addcontentsline{toc}{chapter}{Acknowledgement}
+We take this opportunity to express our profound gratitude and deep regards to our guide \textbf{[Name of Project Guide]} and project coordinator \textbf{[Name of Division Coordinator]}, for their exemplary guidance, constant encouragement, and valuable supervision throughout the completion of this project. Their mentorship has been invaluable in enhancing our understanding of machine learning, geospatial systems, full-stack web engineering, and embedded systems design.
+
+We also take this privilege to express our sincere thanks to \textbf{Dr. Mukesh D. Patil}, Principal, Ramrao Adik Institute of Technology (RAIT), D. Y. Patil Deemed to be University, for providing the necessary facilities and academic environment conducive to research and innovation. We are equally thankful to \textbf{Dr. A. V. Vidhate}, Head of the Department of Computer Engineering, for his constant support and motivation.
+
+We gratefully acknowledge the open-data marine research communities—Global Fishing Watch (GFW), INCOIS, Open-Meteo, and GEBCO—whose publicly accessible oceanographic, meteorological, and bathymetric datasets made this engineering work possible. Last but not least, we thank our families and peers for their steady encouragement throughout the project.
+\end{acknowledgments}
+
+\end{document}

@@ -1,0 +1,40 @@
+\chapter{Introduction}
+
+Marine fisheries sustain millions of coastal livelihoods along India's western seaboard. Along Maharashtra's roughly $720\text{ km}$ Konkan coastline—spanning Palghar, Thane, Mumbai, Raigad, Ratnagiri, and Sindhudurg—small-scale and mechanized vessels routinely venture tens of kilometres offshore into the Arabian Sea without reliable cellular connectivity or affordable chartplotting instruments. In practice, trip profitability and crew safety remain closely constrained by uncertain zone selection, sudden swell and wind shifts, and fragmented access to satellite advisories.
+
+\section{Overview}\label{sec:overview}
+\textbf{MatsyaAI Maharashtra} is an integrated marine decision-support, offline navigation, and embedded chartplotting system engineered specifically for Maharashtra's coastal and shelf waters ($15.40^{\circ}\text{N}$--$20.25^{\circ}\text{N}$, $70.75^{\circ}\text{E}$--$74.45^{\circ}\text{E}$). Rather than treating fishing-zone discovery, weather monitoring, and offshore navigation as isolated applications, MatsyaAI unifies four cooperating subsystems around a single safety-first architecture:
+
+\begin{enumerate}
+    \item \textbf{Spatio-Oceanographic Forecasting Engine:} A two-stage \texttt{XGBClassifier} pipeline (\texttt{Phase4\_SpatioOcean\_v1}) trained on five years of Global Fishing Watch (GFW) v3 AIS effort~\cite{kroodsma2018tracking}, sea surface temperature (SST), chlorophyll-a, surface currents, and 30 arc-second bathymetry~\cite{gebco2024}.
+    \item \textbf{Geospatial Backend and Independent SafetyGate:} A FastAPI~\cite{fastapi2024} and PostgreSQL/PostGIS~3.4~\cite{postgis2024} service aggregating marine forecasts~\cite{openmeteo2024}, official INCOIS Potential Fishing Zone (PFZ) bulletins~\cite{incois2024}, and IMD advisories—keeping maritime safety strictly decoupled from machine learning probabilities.
+    \item \textbf{Web Platform, Offline Expedition PWA, and Community Network:} A React~19 / Vite~8 application offering bilingual (English/Marathi) marine maps, Workbox-backed offline expedition tools, and a privacy-preserving ($k$-anonymous) trip-reporting portal for artisanal vessels absent from AIS logs.
+    \item \textbf{Embedded ESP32 Marine Chartplotter:} A rugged, low-cost hardware prototype built on the DOIT ESP32 DEVKIT V1~\cite{espressif2024esp32}, a 2.8-inch ST7789 SPI TFT display ($240\times320$), a u-blox NEO-6M GNSS module, a SmartElex MLX90393 digital compass, an optional FAT32 microSD slot, and four tactile buttons designed for wet-hand deck operation.
+\end{enumerate}
+
+\section{Motivation}\label{sec:motivation}
+Field observations and coastal fisheries literature highlight four persistent pain points motivating this project:
+\begin{itemize}
+    \item \textbf{Blind Fuel Expenditure:} Searching historically productive waters by intuition alone consumes substantial diesel when seasonal thermal fronts shift offshore.
+    \item \textbf{Connectivity Cliff Beyond Shore:} Mobile internet typically drops 5--15~km from landing centres, rendering cloud-only weather apps and web maps unusable mid-voyage.
+    \item \textbf{Cost Barrier of Marine Electronics:} Commercial multifunction chartplotters frequently cost tens of thousands to lakhs of rupees—prohibitive for artisanal boat operators.
+    \item \textbf{Conflation of Fishing Probability with Sea Safety:} Presenting a high fishing score during rough swell or cyclone warnings encourages unsafe departures unless safety governance operates as an independent, non-overridable gate.
+\end{itemize}
+
+\section{Problem Statement and Objectives}\label{sec:objectives}
+\textbf{Problem Statement:} \textit{Design, build, and validate an offline-capable, scientifically honest marine decision-support platform and affordable ESP32 chartplotter for Maharashtra's coastal fisheries that forecasts next-day apparent fishing activity, decouples maritime safety warnings from ML predictions, supports artisanal community reporting with strict privacy guarantees, and operates reliably without continuous internet access.}
+
+The specific engineering objectives are:
+\begin{enumerate}
+    \item Develop a leak-free, temporally validated two-stage SpatioOcean forecasting model over $97$ coastal and offshore $0.25^{\circ}$ grid cells, with calibrated probability estimates suitable for imbalanced binary events~\cite{platt1999probabilistic,saito2015precisionrecall}.
+    \item Implement an independent \textbf{SafetyGate} layer that never permits high fishing-activity scores to mask missing, stale, or severe marine warnings.
+    \item Deliver a unified web and Progressive Web Application (PWA) supporting offline bathymetry, SST, currents, wave layers, and emergency return routing.
+    \item Build a bilingual Community Intelligence Network enforcing $k$-anonymity~\cite{sweeney2002kanonymity}, explicit zero-catch honesty, and an isolated ML promotion gate.
+    \item Engineer dual-target C++11 firmware for the DOIT ESP32 DEVKIT V1 featuring a dark nautical chart, 16-rule SafetyGate, Man Overboard (MOB) recovery, Anchor Watch, waypoint/track logging, and non-blocking Wi-Fi/TLS harbour synchronization.
+\end{enumerate}
+
+\section{Scope and Scientific Disclaimer}\label{sec:scope}
+MatsyaAI is strictly scoped as a \textbf{decision-support aid} for Maharashtra coastal waters. Its machine learning outputs predict \emph{next-calendar-day apparent fishing activity ($>1.0$ fishing hours)} inferred from historical AIS vessel patterns and oceanographic cues; they do \textbf{not} predict fish presence, biomass, species abundance, or guaranteed catch. Furthermore, vector coastlines and great-circle routes do not replace official National Hydrographic Office (NHO) electronic navigational charts (ENC).
+
+\section{Organization of the Report}\label{sec:org}
+The remainder of this report is organized as follows. \textbf{Chapter~2} surveys existing marine advisory systems, vessel-tracking datasets, and embedded chartplotters, identifying key research gaps. \textbf{Chapter~3} presents the proposed methodology, mathematical formulations, system architecture, database schema, API contracts, and hardware/software requirements. \textbf{Chapter~4} details implementation across web, PWA, community, and ESP32 subsystems, testing strategies, and quantitative validation results. \textbf{Chapter~5} concludes the report, notes known limitations, and outlines future enhancements.
