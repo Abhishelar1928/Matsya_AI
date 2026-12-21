@@ -164,8 +164,9 @@ export function AdminVerificationPanel() {
                     textAlign: 'left',
                     padding: 10,
                     borderRadius: 8,
-                    border: selected?.id === t.id ? '2px solid #1976b9' : '1px solid var(--border)',
-                    background: '#fff',
+                    border: selected?.id === t.id ? '2px solid var(--primary)' : '1px solid var(--border)',
+                    background: 'var(--surface)',
+                    color: 'var(--text)',
                     cursor: 'pointer',
                   }}
                 >
@@ -205,7 +206,7 @@ export function AdminVerificationPanel() {
                 </dl>
 
                 {selected.quality_flags && selected.quality_flags.length > 0 && (
-                  <div style={{ padding: 8, background: '#fffbeb', borderRadius: 6, border: '1px solid #fcd34d', fontSize: 12.5 }}>
+                  <div style={{ padding: 8, background: 'var(--warning-bg)', borderRadius: 6, border: '1px solid var(--warning-border)', fontSize: 12.5 }}>
                     <strong>{tr('Auto-validation flags:', 'स्वयंचलित सूचना:')}</strong> {selected.quality_flags.join(', ')}
                   </div>
                 )}
@@ -227,7 +228,7 @@ export function AdminVerificationPanel() {
                   <input className="input" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={tr('Audit reason or field cross-check note…', 'तपासणी कारण…')} />
                 </label>
 
-                {msg && <div className="text-xs" style={{ color: '#0f766e', fontWeight: 600 }}>{msg}</div>}
+                {msg && <div className="text-xs" style={{ color: 'var(--accent-text)', fontWeight: 600 }}>{msg}</div>}
 
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <Button type="button" size="sm" variant="primary" icon={CheckCircle2} disabled={busy} onClick={() => void handleVerifyAction('verified')}>
@@ -282,7 +283,7 @@ export function AdminVerificationPanel() {
                     : tr('Community-enhanced model validated and active with automatic baseline fallback.', 'समुदाय-सुधारित मॉडेल सक्रिय.')}
                 </div>
                 {stats.bias_alerts.length > 0 && (
-                  <div style={{ padding: 10, borderRadius: 8, background: '#fffbeb', border: '1px solid #fcd34d', fontSize: 12.5 }}>
+                  <div style={{ padding: 10, borderRadius: 8, background: 'var(--warning-bg)', border: '1px solid var(--warning-border)', fontSize: 12.5 }}>
                     <div className="fw-600" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                       <AlertTriangle size={14} aria-hidden />
                       {tr('Dataset Reliability & Bias Alerts', 'डेटा विश्वासार्हता सूचना')}

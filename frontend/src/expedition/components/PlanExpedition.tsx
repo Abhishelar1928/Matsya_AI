@@ -149,7 +149,7 @@ export function PlanExpedition({
     if (!layer) return;
     layer.clearLayers();
     pfz?.locations.forEach((loc, i) => {
-      const m = L.circleMarker([loc.latitude, loc.longitude], { radius: 6, color: '#ffffff', fillColor: colors.pfz, fillOpacity: 1, weight: 2 });
+      const m = L.circleMarker([loc.latitude, loc.longitude], { radius: 5, color: 'var(--marker-ring)', fillColor: colors.pfz, fillOpacity: 1, weight: 1.5 });
       m.on('click', () => setDest({ latitude: loc.latitude, longitude: loc.longitude, name: `INCOIS PFZ (${loc.landing_centre} ${loc.direction})`, pfz_index: i }));
       m.bindTooltip(`PFZ #${i + 1}: ${loc.landing_centre} ${loc.direction}`);
       m.addTo(layer);
@@ -180,7 +180,7 @@ export function PlanExpedition({
         .addTo(layer);
     }
     if (dest) {
-      L.circleMarker([dest.latitude, dest.longitude], { radius: 8, color: '#ffffff', fillColor: colors.accent, fillOpacity: 1, weight: 3 }).addTo(layer);
+      L.circleMarker([dest.latitude, dest.longitude], { radius: 8, color: 'var(--marker-ring)', fillColor: colors.accent, fillOpacity: 1, weight: 3 }).addTo(layer);
       if (originPoint) {
         L.polyline([[originPoint.latitude, originPoint.longitude], [dest.latitude, dest.longitude]], { color: colors.accent, weight: 2, dashArray: '6 6' }).addTo(layer);
       }

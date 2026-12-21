@@ -1,69 +1,92 @@
 /* =============================================================================
    MatsyaAI Maharashtra — Design tokens & base
-   Clean minimal: white / soft-grey surfaces, deep-navy type, restrained ocean blue.
+   Light theme: Coastal Authority. Dark theme: Night Bridge (data-theme="dark" on <html>).
+   Green, amber and red are reserved for status and always ship with icon + label.
    ============================================================================= */
 
 :root {
-  /* Surfaces — Luminous White & Pale Ocean Blue */
-  --bg: #EDF5FC;
+  /* Surfaces */
+  --bg: #F6F9FC;
   --surface: #FFFFFF;
-  --surface-muted: #F4F9FE;
-  --surface-sunken: #E4F1FB;
+  --surface-muted: #F3F7FB;
+  --surface-sunken: #E6EEF5;
+  --topbar-bg: rgba(255, 255, 255, 0.94);
+  --overlay-bg: rgba(255, 255, 255, 0.85);
+  --skeleton-shine: #F1F5F9;
+
+  /* Navigation */
+  --nav-bg: #0B2A4A;
+  --nav-text: #C9D8E6;
+  --nav-muted: #A9BED1;
+  --nav-hover: rgba(255, 255, 255, 0.09);
+  --nav-line: rgba(255, 255, 255, 0.14);
+  --nav-active-bg: #FFFFFF;
+  --nav-active-text: #0B2A4A;
 
   /* Borders */
-  --border: #D5E5F2;
-  --border-strong: #B8D2E8;
+  --border: #D6E0EA;
+  --border-strong: #A9BCCD;
 
   /* Text */
-  --text: #0F2B46;
-  --text-secondary: #3E5872;
-  --text-muted: #5C7690;
-  --text-faint: #8AA2BA;
+  --text: #10263C;
+  --text-secondary: #34506A;
+  --text-muted: #4A6178;
+  --text-faint: #7D93A8;
 
-  /* Brand — ocean blue & cyan */
-  --primary: #1976B9;
-  --primary-hover: #145F96;
-  --primary-active: #0F4E7C;
-  --primary-subtle: #EDF6FD;
-  --primary-border: #B3D4EE;
-  --accent-cyan: #3CB4D8;
+  /* Brand */
+  --primary: #1769AA;
+  --primary-hover: #125589;
+  --primary-active: #0E446E;
+  --primary-subtle: #EAF3FA;
+  --primary-border: #A9CCE6;
+  --on-primary: #FFFFFF;
+  --accent: #0F8A7E;
+  --accent-text: #0B6F65;
+  --accent-bg: #E8F6F4;
+  --accent-border: #9FD6CF;
 
-  /* NASA Aerospace Typography */
-  --font-nasa: 'Orbitron', 'Exo 2', system-ui, sans-serif;
-  --font-body: 'Exo 2', system-ui, -apple-system, sans-serif;
-  --font-mono: 'Share Tech Mono', ui-monospace, SFMono-Regular, monospace;
+  /* Typography — one family covering Latin and Devanagari */
+  --font-body: 'Noto Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
 
-  /* Status (reserved; always paired with icon + label) */
-  --success: #067647;
-  --success-bg: #ecfdf3;
-  --success-border: #abefc6;
-  --warning: #b54708;
-  --warning-bg: #fffaeb;
-  --warning-border: #fedf89;
-  --danger: #b42318;
-  --danger-bg: #fef3f2;
-  --danger-border: #fecdca;
-  --neutral: #3E5872;
-  --neutral-bg: #F4F9FE;
-  --neutral-border: #D5E5F2;
+  /* Status */
+  --success: #0B6B4B;
+  --success-bg: #E5F4EC;
+  --success-border: #A8D9C0;
+  --warning: #A34407;
+  --warning-bg: #FFF8E6;
+  --warning-border: #F5D68A;
+  --warning-solid: #E08A00;
+  --danger: #B42318;
+  --danger-bg: #FEF3F2;
+  --danger-border: #F7C5C0;
+  --neutral: #34506A;
+  --neutral-bg: #F3F7FB;
+  --neutral-border: #D6E0EA;
 
   /* Data-viz series */
-  --series-1: #1976B9;
-  --series-2: #3CB4D8;
-  --series-3: #0f8a66;
+  --series-1: #1769AA;
+  --series-2: #7A5BB5;
+  --series-3: #0F8A7E;
 
   /* Map entities */
-  --pfz: #0f8a66;
-  --landing: #0F2B46;
+  --map-bg: #DCEBF5;
+  --map-high: #1769AA;
+  --map-moderate: #4E9BCB;
+  --map-low: #8FBBDB;
+  --map-none: #A9BCCD;
+  --pfz: #0F8A7E;
+  --landing: #0B2A4A;
+  --marker-ring: #FFFFFF;
+  --tile-filter: saturate(0.5) brightness(1.04) contrast(0.92);
 
-  /* Restrained radii & shadows */
+  /* Radii & shadows */
   --radius-sm: 4px;
   --radius: 6px;
-  --radius-lg: 8px;
-  --shadow-xs: 0 2px 6px rgba(25, 118, 185, 0.05);
-  --shadow-sm: 0 4px 12px rgba(25, 118, 185, 0.07);
-  --shadow-md: 0 10px 26px rgba(15, 43, 70, 0.10);
-  --focus-ring: 0 0 0 3px rgba(25, 118, 185, 0.22);
+  --radius-lg: 10px;
+  --shadow-xs: none;
+  --shadow-sm: 0 1px 3px rgba(11, 42, 74, 0.12);
+  --shadow-md: 0 8px 24px rgba(11, 42, 74, 0.14);
+  --focus-ring: 0 0 0 3px rgba(23, 105, 170, 0.4);
 
   --sidebar-w: 248px;
   --topbar-h: 60px;
@@ -79,6 +102,77 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0A1522;
+  --surface: #122236;
+  --surface-muted: #172A41;
+  --surface-sunken: #1C324C;
+  --topbar-bg: rgba(14, 28, 44, 0.95);
+  --overlay-bg: rgba(10, 21, 34, 0.82);
+  --skeleton-shine: #263F5C;
+
+  --nav-bg: #07101B;
+  --nav-text: #B4C6D6;
+  --nav-muted: #8FA5B9;
+  --nav-hover: rgba(255, 255, 255, 0.06);
+  --nav-line: #263B52;
+  --nav-active-bg: #1B3B57;
+  --nav-active-text: #FFFFFF;
+
+  --border: #263B52;
+  --border-strong: #48627B;
+
+  --text: #EAF2F8;
+  --text-secondary: #C3D2DF;
+  --text-muted: #A3B7C9;
+  --text-faint: #7C93A8;
+
+  --primary: #38BDF8;
+  --primary-hover: #6CCFFA;
+  --primary-active: #9ADEFC;
+  --primary-subtle: #14344E;
+  --primary-border: #2B6288;
+  --on-primary: #07101B;
+  --accent: #4FD1C1;
+  --accent-text: #7FE0D4;
+  --accent-bg: #10363A;
+  --accent-border: #26696A;
+
+  --success: #6EE7A8;
+  --success-bg: #113629;
+  --success-border: #25664B;
+  --warning: #FBBF24;
+  --warning-bg: #372A0E;
+  --warning-border: #79591A;
+  --warning-solid: #FBBF24;
+  --danger: #FF9C93;
+  --danger-bg: #421B1C;
+  --danger-border: #8A3836;
+  --neutral: #C3D2DF;
+  --neutral-bg: #1C324C;
+  --neutral-border: #3A536C;
+
+  --series-1: #38BDF8;
+  --series-2: #C3A6F5;
+  --series-3: #4FD1C1;
+
+  --map-bg: #0C1C2D;
+  --map-high: #38BDF8;
+  --map-moderate: #2C86BA;
+  --map-low: #2A638C;
+  --map-none: #48627B;
+  --pfz: #F4F8FB;
+  --landing: #A3B7C9;
+  --marker-ring: #0A1522;
+  --tile-filter: grayscale(1) invert(1) sepia(0.7) hue-rotate(172deg) saturate(1.7) brightness(0.8);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --focus-ring: 0 0 0 3px rgba(56, 189, 248, 0.5);
+
+  color-scheme: dark;
 }
 
 *,
@@ -104,15 +198,6 @@ body {
 
 h1, h2, h3, h4, p {
   margin: 0;
-}
-
-h1, h2, h3, .page-title, .card-title, .brand-name, .metric-value, .district-stat-value {
-  font-family: var(--font-nasa);
-  letter-spacing: 0.015em;
-}
-
-.num, .kbd-coord {
-  font-family: var(--font-mono);
 }
 
 a {
@@ -185,7 +270,7 @@ button {
 }
 
 .card-title {
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--text);
   letter-spacing: -0.01em;
@@ -239,7 +324,7 @@ button {
 
 .btn-primary {
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -338,7 +423,7 @@ button {
 }
 
 .dot-success { background: var(--success); }
-.dot-warning { background: #f79009; }
+.dot-warning { background: var(--warning-solid); }
 .dot-danger  { background: var(--danger); }
 .dot-info    { background: var(--primary); }
 
@@ -420,10 +505,8 @@ button {
 }
 
 .metric-value {
-  font-family: var(--font-nasa);
-  font-size: 23px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  font-size: 32px;
+  font-weight: 600;
   color: var(--text);
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
@@ -452,7 +535,8 @@ button {
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 
 .table th {
@@ -661,7 +745,7 @@ button {
   background: var(--primary);
 }
 
-.meter-fill.warning { background: #f79009; }
+.meter-fill.warning { background: var(--warning-solid); }
 .meter-fill.danger { background: var(--danger); }
 
 /* --- List rows ------------------------------------------------------------- */
@@ -728,7 +812,7 @@ button {
 }
 
 .skeleton {
-  background: linear-gradient(90deg, var(--surface-sunken) 0%, #eaecf0 50%, var(--surface-sunken) 100%);
+  background: linear-gradient(90deg, var(--surface-sunken) 0%, var(--skeleton-shine) 50%, var(--surface-sunken) 100%);
   background-size: 200% 100%;
   animation: skeleton 1.4s ease-in-out infinite;
   border-radius: var(--radius);
@@ -768,9 +852,9 @@ button {
 
 /* --- Marine At-Sea HUD & Night Mode ---------------------------------------- */
 .marine-hud {
-  --hud-bg: #071220;
-  --hud-card: #0e1d33;
-  --hud-border: #1e3554;
+  --hud-bg: #0a1522;
+  --hud-card: #122236;
+  --hud-border: #263b52;
   --hud-text: #f1f5f9;
   --hud-muted: #94a3b8;
   --hud-cyan: #38bdf8;

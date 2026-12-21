@@ -42,7 +42,7 @@ interface Props {
   showControls?: boolean;
   focus?: MapFocus | null;
   flush?: boolean;
-  /** Start with the layer panel collapsed (compact embeds). */
+  /** Start with the layer panel collapsed and hide the legend until it is opened (compact embeds). */
   layersCollapsed?: boolean;
 }
 
@@ -60,13 +60,13 @@ interface SelfLocation {
 
 const GRID = 0.25;
 
-/** Sequential single-hue scale (light → dark ocean blue). */
+/** Sequential single-hue scale. CSS variables resolve in Leaflet's SVG attributes, so the map follows the theme. */
 export function activityStyle(cell: CellPrediction): { fill: string; opacity: number; stroke: string } {
   const tier = activityTier(cell);
-  if (tier === 'high') return { fill: '#1d5fb4', opacity: 0.55, stroke: '#1d5fb4' };
-  if (tier === 'moderate') return { fill: '#5b9be0', opacity: 0.4, stroke: '#5b9be0' };
-  if (tier === 'low') return { fill: '#a9cdf2', opacity: 0.4, stroke: '#a9cdf2' };
-  return { fill: '#ffffff', opacity: 0, stroke: '#c5d3e2' };
+  if (tier === 'high') return { fill: 'var(--map-high)', opacity: 0.62, stroke: 'var(--map-high)' };
+  if (tier === 'moderate') return { fill: 'var(--map-moderate)', opacity: 0.45, stroke: 'var(--map-moderate)' };
+  if (tier === 'low') return { fill: 'var(--map-low)', opacity: 0.35, stroke: 'var(--map-low)' };
+  return { fill: 'var(--map-none)', opacity: 0, stroke: 'var(--map-none)' };
 }
 
 export function MarineMap({ data, mr, oceanLayers = null, communityMap = null, height = 560, showControls = true, focus = null, flush = false, layersCollapsed = false }: Props) {
@@ -145,7 +145,7 @@ export function MarineMap({ data, mr, oceanLayers = null, communityMap = null, h
     if (focus) {
       map.setView([focus.lat, focus.lon], focus.zoom ?? 9);
       focusRef.current = L.circleMarker([focus.lat, focus.lon], {
-        radius: 14, color: '#0b6bcb', weight: 2, fill: false, dashArray: '3 3', interactive: false,
+        radius: 14, color: 'var(--primary)', weight: 2, fill: false, dashArray: '3 3', interactive: false,
       }).addTo(map);
     }
   }, [focus?.lat, focus?.lon, focus?.zoom]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -187,7 +187,7 @@ export function MarineMap({ data, mr, oceanLayers = null, communityMap = null, h
     communityMap.cells.forEach((c) => {
       const rect = L.rectangle(
         [[c.latitude - h, c.longitude - h], [c.latitude + h, c.longitude + h]],
-        { color: '#0d9488', weight: 2, dashArray: '5 4', fillColor: '#14b8a6', fillOpacity: 0.18 },
+        { color: 'var(--accent)', weight: 2, dashArray: '5 4', fillColor: 'var(--accent)', fillOpacity: 0.18 },
       );
       const obsText = c.observation_band ? `${c.observation_band} trips` : `${c.observation_count ?? '≥5'} trips`;
       rect.bindTooltip(
@@ -210,7 +210,7 @@ export function MarineMap({ data, mr, oceanLayers = null, communityMap = null, h
     if (!showPfz) return;
     data.pfz_advisory.locations.forEach((pfz, index) => {
       const m = L.circleMarker([pfz.latitude, pfz.longitude], {
-        radius: 6, color: '#ffffff', weight: 2, fillColor: '#0f8a66', fillOpacity: 1,
+        radius: 5, color: 'var(--marker-ring)', weight: 1.5, fillColor: 'var(--pfz)', fillOpacity: 1,
       });
       m.bindTooltip(`PFZ · ${pfz.landing_centre} ${pfz.direction}`, { direction: 'top' });
       m.on('click', (e) => { L.DomEvent.stopPropagation(e); setSel({ kind: 'pfz', pfz, index }); });
@@ -272,9 +272,9 @@ export function MarineMap({ data, mr, oceanLayers = null, communityMap = null, h
             const depth = Math.abs(Number(f?.properties?.depth_m ?? 0));
             if (depth <= 10) return { color: '#dc2626', weight: 1.6, dashArray: '4 3', opacity: 0.85 };
             if (depth <= 20) return { color: '#d97706', weight: 1.4, dashArray: '4 3', opacity: 0.85 };
-            if (depth <= 50) return { color: '#0284c7', weight: 1.1, opacity: 0.7 };
-            if (depth <= 100) return { color: '#1d4ed8', weight: 1.1, opacity: 0.65 };
-            return { color: '#4338ca', weight: 0.9, opacity: 0.5 };
+            if (depth <= 50) return { color: 'var(--primary)', weight: 1.1, opacity: 0.7 };
+            if (depth <= 100) return { color: 'var(--primary)', weight: 1.1, opacity: 0.65 };
+            return { color: 'var(--text-muted)', weight: 0.9, opacity: 0.5 };
           },
           onEachFeature: (f, l) => {
             const depth = Math.abs(Number(f?.properties?.depth_m ?? 0));
@@ -327,7 +327,7 @@ export function MarineMap({ data, mr, oceanLayers = null, communityMap = null, h
           const deg = Number(p.direction_deg ?? 0);
           const icon = L.divIcon({
             className: '',
-            html: `<div style="transform:rotate(${deg}deg);color:#0f766e;font-weight:700;font-size:15px;line-height:1;text-shadow:0 0 2px #fff;">↑</div>`,
+            html: `<div style="transform:rotate(${deg}deg);color:var(--accent-text);font-weight:700;font-size:15px;line-height:1;text-shadow:0 0 2px var(--marker-ring);">↑</div>`,
             iconSize: [16, 16],
             iconAnchor: [8, 8],
           });
@@ -382,7 +382,7 @@ export function MarineMap({ data, mr, oceanLayers = null, communityMap = null, h
       radius: 7,
       color: '#ffffff',
       weight: 2.5,
-      fillColor: '#0284c7',
+      fillColor: 'var(--primary)',
       fillOpacity: 1,
     })
       .bindTooltip(tr('Selected point', 'निवडलेला बिंदू'), { direction: 'top' })
@@ -390,7 +390,7 @@ export function MarineMap({ data, mr, oceanLayers = null, communityMap = null, h
     if (myLoc) {
       L.polyline(
         [[myLoc.latitude, myLoc.longitude], [sel.latitude, sel.longitude]],
-        { color: '#0284c7', weight: 2, dashArray: '5 5', interactive: false },
+        { color: 'var(--primary)', weight: 2, dashArray: '5 5', interactive: false },
       ).addTo(layer);
     }
   }, [sel, myLoc, mr]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -494,7 +494,7 @@ export function MarineMap({ data, mr, oceanLayers = null, communityMap = null, h
         </div>
       )}
 
-      {showControls && !sel && (
+      {showControls && !sel && (layersOpen || !layersCollapsed) && (
         <div className="map-panel map-legend" aria-label="Legend">
           <div className="text-xs fw-600 text-muted" style={{ marginBottom: 4 }}>
             {isSeasonal
@@ -506,12 +506,12 @@ export function MarineMap({ data, mr, oceanLayers = null, communityMap = null, h
               {tr(`Baseline ${fmtPct(activeBase, 1)} · Anchor: ${seasonalAnchor}`, `आधारभूत ${fmtPct(activeBase, 1)} · संदर्भ: ${seasonalAnchor}`)}
             </div>
           )}
-          <div className="legend-row"><span className="legend-swatch" style={{ background: 'rgba(29,95,180,0.55)' }} />{tr(`High (≥ ${highThrLabel} · ≥ ${highLiftLabel}× base)`, `जास्त (≥ ${highThrLabel} · ≥ ${highLiftLabel}×)`)}</div>
-          <div className="legend-row"><span className="legend-swatch" style={{ background: 'rgba(91,155,224,0.4)' }} />{tr(`Moderate (${modThrLabel}–${highThrLabel})`, `मध्यम (${modThrLabel}–${highThrLabel})`)}</div>
-          <div className="legend-row"><span className="legend-swatch" style={{ background: 'rgba(169,205,242,0.4)' }} />{tr(`Low (${lowThrLabel}–${modThrLabel})`, `कमी (${lowThrLabel}–${modThrLabel})`)}</div>
+          <div className="legend-row"><span className="legend-swatch" style={{ background: 'var(--map-high)', opacity: 0.8 }} />{tr(`High (≥ ${highThrLabel} · ≥ ${highLiftLabel}× base)`, `जास्त (≥ ${highThrLabel} · ≥ ${highLiftLabel}×)`)}</div>
+          <div className="legend-row"><span className="legend-swatch" style={{ background: 'var(--map-moderate)', opacity: 0.65 }} />{tr(`Moderate (${modThrLabel}–${highThrLabel})`, `मध्यम (${modThrLabel}–${highThrLabel})`)}</div>
+          <div className="legend-row"><span className="legend-swatch" style={{ background: 'var(--map-low)', opacity: 0.55 }} />{tr(`Low (${lowThrLabel}–${modThrLabel})`, `कमी (${lowThrLabel}–${modThrLabel})`)}</div>
           <hr className="divider" style={{ margin: '6px 0' }} />
-          <div className="legend-row"><span className="legend-marker" style={{ background: '#0f8a66' }} />{tr('INCOIS PFZ (Satellite advisory)', 'INCOIS PFZ (उपग्रह सल्ला)')}</div>
-          <div className="legend-row"><span className="legend-swatch" style={{ border: '2px dashed #0d9488', background: 'rgba(20,184,166,0.18)' }} />{tr('Community reports (Aggregated ≥5, delayed)', 'समुदाय नोंदी (एकत्रित ≥5)')}</div>
+          <div className="legend-row"><span className="legend-marker" style={{ background: 'var(--pfz)' }} />{tr('INCOIS PFZ (Satellite advisory)', 'INCOIS PFZ (उपग्रह सल्ला)')}</div>
+          <div className="legend-row"><span className="legend-swatch" style={{ border: '2px dashed var(--accent)', background: 'var(--accent-bg)' }} />{tr('Community reports (Aggregated ≥5, delayed)', 'समुदाय नोंदी (एकत्रित ≥5)')}</div>
           <div className="legend-row"><span className="landing-pin" style={{ marginLeft: 1 }} />{tr('Landing centre', 'लँडिंग केंद्र')}</div>
           {showBathy && oceanLayers?.layers?.bathymetry?.status === 'LIVE' && (
             <div className="legend-row"><span className="legend-swatch" style={{ background: '#d97706' }} />{tr('GEBCO 10/20m shallow (not nav chart)', 'GEBCO 10/20 मी उथळ (नेव्हिगेशन तक्ता नाही)')}</div>
@@ -544,7 +544,7 @@ export function MarineMap({ data, mr, oceanLayers = null, communityMap = null, h
             className="btn btn-secondary btn-sm"
             onClick={locateMe}
             disabled={locating}
-            style={{ boxShadow: '0 2px 8px rgba(15,23,42,0.18)', background: myLoc ? '#eff6ff' : undefined, color: myLoc ? '#1d4ed8' : undefined }}
+            style={{ boxShadow: '0 2px 8px rgba(15,23,42,0.18)', background: myLoc ? 'var(--primary-subtle)' : undefined, color: myLoc ? 'var(--primary)' : undefined }}
           >
             <LocateFixed size={14} aria-hidden />
             {locating ? tr('Locating…', 'शोधत आहे…') : myLoc ? tr('My location', 'माझे स्थान') : tr('Locate me', 'सध्याचे स्थान')}
@@ -605,7 +605,7 @@ export function CellDetail({ cell, data, mr, myLoc, communityCell = null }: { ce
       </div>
 
       {/* Three separated model metrics */}
-      <div style={{ display: 'grid', gap: 8, padding: '8px 10px', background: '#f4f8fc', borderRadius: 6, border: '1px solid #dbe7f3' }}>
+      <div style={{ display: 'grid', gap: 8, padding: '8px 10px', background: 'var(--surface-muted)', borderRadius: 6, border: '1px solid var(--border)' }}>
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
             <span className="text-xs fw-600">{tr('Fishing Probability', 'मासेमारी संभाव्यता')}</span>
@@ -616,7 +616,7 @@ export function CellDetail({ cell, data, mr, myLoc, communityCell = null }: { ce
           </div>
         </div>
 
-        <div style={{ borderTop: '1px solid #e2ecf5', paddingTop: 6 }}>
+        <div style={{ borderTop: '1px solid var(--border)', paddingTop: 6 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
             <span className="text-xs fw-600">{tr('Relative Activity', 'सापेक्ष हालचाल')}</span>
             <span className="fw-600 num" style={{ color: 'var(--primary)' }}>{formatRelativeLift(lift, mr)}</span>
@@ -627,7 +627,7 @@ export function CellDetail({ cell, data, mr, myLoc, communityCell = null }: { ce
         </div>
 
         {cell.habitat_suitability_score != null && (
-          <div style={{ borderTop: '1px solid #e2ecf5', paddingTop: 6 }}>
+          <div style={{ borderTop: '1px solid var(--border)', paddingTop: 6 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
               <span className="text-xs fw-600">{tr('Habitat Suitability', 'अधिवास योग्यता')}</span>
               <span className="fw-600 num">{fmtPct(cell.habitat_suitability_score)}</span>
@@ -640,8 +640,8 @@ export function CellDetail({ cell, data, mr, myLoc, communityCell = null }: { ce
       </div>
 
       {communityCell && (
-        <div style={{ padding: '8px 10px', background: '#f0fdfa', borderRadius: 6, border: '1px solid #99f6e4', display: 'grid', gap: 4 }}>
-          <div className="text-xs fw-600" style={{ color: '#0f766e' }}>
+        <div style={{ padding: '8px 10px', background: 'var(--accent-bg)', borderRadius: 6, border: '1px solid var(--accent-border)', display: 'grid', gap: 4 }}>
+          <div className="text-xs fw-600" style={{ color: 'var(--accent-text)' }}>
             {tr('Fisherman-Reported (Aggregated)', 'मच्छीमार-नोंदवलेली माहिती (एकत्रित)')}
           </div>
           <div className="text-xs">

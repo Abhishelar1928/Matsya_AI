@@ -419,7 +419,7 @@ export function TripSubmissionWizard({ editingTrip = null, draftScope = 'anon', 
                   {locating ? tr('Locating…', 'शोधत आहे…') : tr('Use GPS', 'GPS वापरा')}
                 </Button>
               </div>
-              {gpsError && <div className="text-xs" style={{ color: '#b91c1c', marginBottom: 6 }}>{gpsError}</div>}
+              {gpsError && <div className="text-xs" style={{ color: 'var(--danger)', marginBottom: 6 }}>{gpsError}</div>}
               <LocationPickerMap
                 latitude={fishingLat}
                 longitude={fishingLon}
@@ -446,8 +446,8 @@ export function TripSubmissionWizard({ editingTrip = null, draftScope = 'anon', 
                 alignItems: 'flex-start',
                 padding: 12,
                 borderRadius: 8,
-                border: isZeroCatch ? '2px solid #1976b9' : '1px solid var(--border)',
-                background: isZeroCatch ? '#edf5fc' : '#f8fafc',
+                border: isZeroCatch ? '2px solid var(--primary)' : '1px solid var(--border)',
+                background: isZeroCatch ? 'var(--primary-subtle)' : 'var(--surface-muted)',
                 cursor: 'pointer',
               }}
             >
@@ -570,7 +570,7 @@ export function TripSubmissionWizard({ editingTrip = null, draftScope = 'anon', 
         <Card title={tr('Step C: Environmental Observations (Optional)', 'टप्पा ३: समुद्र व हवामान निरीक्षणे (ऐच्छिक)')}>
           <div style={{ display: 'grid', gap: 12 }}>
             {systemEnvRef && (
-              <div style={{ padding: 10, borderRadius: 8, background: '#f4f8fc', border: '1px solid #dbe7f3', fontSize: 12.5 }}>
+              <div style={{ padding: 10, borderRadius: 8, background: 'var(--surface-muted)', border: '1px solid var(--border)', fontSize: 12.5 }}>
                 <div className="fw-600">{tr(`Auto-retrieved System Forecast (${nearestDistrict})`, `स्वयंचलित प्रणाली संदर्भ (${nearestDistrict})`)}</div>
                 <div className="text-muted">
                   {tr(
@@ -672,7 +672,7 @@ export function TripSubmissionWizard({ editingTrip = null, draftScope = 'anon', 
             </div>
 
             {submitError && (
-              <div role="alert" style={{ color: '#b91c1c', background: '#fef2f2', padding: '8px 10px', borderRadius: 6, fontSize: 13 }}>
+              <div role="alert" style={{ color: 'var(--danger)', background: 'var(--danger-bg)', padding: '8px 10px', borderRadius: 6, fontSize: 13 }}>
                 {submitError}
               </div>
             )}
